@@ -1,10 +1,12 @@
 import { writeFile } from 'node:fs/promises'
-import { defineConfig } from 'astro/config'
+import { defineConfig, passthroughImageService } from 'astro/config'
 import locales from './src/shared/locales.json' with { type: 'json' }
 const site = 'https://readmemotion.imjustkike.com'
 export default defineConfig({
   site,
   output: 'static',
+  // The site serves prebuilt artwork. Preserve animated SVGs and skip Sharp transforms.
+  image: { service: passthroughImageService() },
   devToolbar: { enabled: false },
   i18n: {
     defaultLocale: 'en',
