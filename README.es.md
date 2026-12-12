@@ -2,9 +2,11 @@
 
 [English](README.md) · [Requisitos](REQUIREMENTS.es.md) · [Créditos](CREDITS.md)
 
-Crea una cabecera animada para tu perfil de GitHub con diseños Editorial, Terminal y Bento. Cada diseño incluye una versión clara y otra oscura. El editor funciona en tu navegador.
+Crea una cabecera animada para tu perfil de GitHub con diseños Editorial, Terminal y Bento. Cada diseño incluye una versión clara y otra oscura.
 
 ## Prueba la web con Astro
+
+**Perfiles completos de GitHub** · [Orbit](examples/profiles/orbit/README.md) · [Editorial](examples/profiles/editorial/README.md) · [Terminal](examples/profiles/terminal/README.md) · [Bento](examples/profiles/bento/README.md)
 
 Usa Node 24 y npm. En la terminal, desde la raíz del proyecto, ejecuta:
 
@@ -13,7 +15,7 @@ npm ci
 npm run dev
 ```
 
-Abre la dirección que indica Astro y entra en /es/. Elige un diseño, abre **Personalizar perfil** y escribe tus datos. Descarga los dos SVG y copia el HTML. El selector superior cambia el tema de la web. El botón de la demo alterna las dos versiones para GitHub.
+Entra en /es/demos/ para ver Orbit, Editorial, Terminal y Bento en los dos temas de GitHub. Sigue el [flujo para agentes](workflows/create-profile.md) para crear tu propio diseño.
 
 ## Genera el README con tu agente
 

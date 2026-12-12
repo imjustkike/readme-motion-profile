@@ -1,0 +1,220 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n'
+import { messages, type Locale } from '../shared/messages'
+import { menu } from '../shared/profile-art'
+import { layouts } from '../shared/layouts.mjs'
+import RepositoryDetails from './RepositoryDetails.astro'
+const designs = Object.keys(layouts) as (keyof typeof layouts)[]
+import '../styles/showcase.css'
+import '../styles/profiles.css'
+interface Props {
+  locale: Locale
+}
+const { locale } = Astro.props
+const t = messages[locale]
+const art = (part: string, mode: string) =>
+  '/svg/profile-' + locale + '-' + part + '-' + mode + '.svg'
+const networks = [
+  [t.portfolio, 'https://imjustkike.com/'],
+  ['GitHub', 'https://github.com/imjustkike'],
+  ['LinkedIn', 'https://linkedin.com/in/imjustkike'],
+  ['X', 'https://x.com/imjustkike'],
+  ['Instagram', 'https://instagram.com/kike.dev'],
+]
+const modes = ['light', 'dark'] as const
+---
+
+<section class="gallery">
+  <p class="eyebrow"><i></i>README Motion / {t.demos}</p>
+  <h1>{t.gallery}<span>.</span></h1>
+  <p class="intro">{t.galleryIntro}</p>
+  <div class="exhibit">
+    <div class="controls">
+      <div class="choices" role="group" aria-label={t.demos}>
+        {
+          designs.map((design, i) => (
+            <label id={design}>
+              <input type="radio" name="design" value={design} checked={i === 0} />
+              <small>0{i + 1}</small> {design}
+            </label>
+          ))
+        }
+      </div>
+      <div class="switch" role="group" aria-label={'GitHub · ' + t.theme}>
+        {
+          modes.map((mode) => (
+            <label>
+              <input type="radio" name="mode" value={mode} checked={mode === 'light'} />
+              {t.themes[mode]}
+            </label>
+          ))
+        }
+      </div>
+      <a class="cta" href={getRelativeLocaleUrl(locale, 'docs/workflow')}>{t.workflow} →</a>
+    </div>
+    <div class="studies">
+      {
+        designs.map((design) => (
+          <section class={'profile ' + design}>
+            <div class="filename">
+              <>
+                <h2>{design}</h2>
+                <span>imjustkike / README.md</span>
+              </>
+            </div>
+            {layouts[design].map((part) =>
+              part === 'menu' ? (
+                <div class="index-links">
+                  {Object.entries(menu).map(([key, labels]) => (
+                    <a
+                      href={
+                        key === 'github'
+                          ? 'https://github.com/imjustkike'
+                          : 'https://imjustkike.com/' + key + '/'
+                      }
+                    >
+                      {modes.map((mode) => (
+                        <img
+                          class={mode}
+                          src={art(key, mode)}
+                          width="240"
+                          height="64"
+                          alt={labels[locale === 'es' ? 1 : 0] + ' ↗'}
+                        />
+                      ))}
+                    </a>
+                  ))}
+                </div>
+              ) : part === 'brand' ? (
+                <a class="wordmark" href="https://imjustkike.com/">
+                  {modes.map((mode) => (
+                    <img
+                      class={mode}
+                      src={art('brand-' + design, mode)}
+                      width="800"
+                      height="290"
+                      alt={'Kike García · ' + t.demoRole + ' · Madrid, ES'}
+                    />
+                  ))}
+                </a>
+              ) : part === 'bio' ? (
+                <div class="identity" data-command="cat about.md">
+                  <a href="https://imjustkike.com/about/">
+                    <strong>{locale === 'es' ? 'Soy Kike García.' : 'I’m Kike García.'}</strong>
+                    {locale === 'es' ? (
+                      <>
+                        Empecé en el <em>diseño gráfico</em> en Venezuela. <br />
+                        Hoy creo <em>apps web y móviles</em> en Madrid.
+                      </>
+                    ) : (
+                      <>
+                        I started in <em>graphic design</em> in Venezuela. <br />
+                        Now I build <em>web and mobile apps</em> in Madrid.
+                      </>
+                    )}
+                  </a>
+                </div>
+              ) : part === 'tools' ? (
+                <div class="toolbelt" data-command="ls stack/">
+                  <a href="https://imjustkike.com/stack/">
+                    {modes.map((mode) => (
+                      <img
+                        class={mode}
+                        src={art('tools', mode)}
+                        width="720"
+                        height="80"
+                        alt="TypeScript · React Native · Expo · Firebase · Node.js · JavaScript"
+                      />
+                    ))}
+                  </a>
+                </div>
+              ) : part === 'activity' ? (
+                <div class="calendar" data-command="git log --graph">
+                  <a href="https://imjustkike.com/#github">
+                    {modes.map((mode) => (
+                      <img
+                        class={mode}
+                        data-calendar={mode}
+                        width="832"
+                        height="218"
+                        src={art('activity', mode)}
+                        alt={t.stats + ' · imjustkike'}
+                      />
+                    ))}
+                  </a>
+                </div>
+              ) : part === 'contact' ? (
+                <div class="connections" data-command="cat links.txt">
+                  <a href="mailto:imjustkike@gmail.com">imjustkike@gmail.com</a>
+                  <div role="group" aria-label={t.network}>
+                    {networks.map(([name, href]) => (
+                      <a href={href}>{name} ↗</a>
+                    ))}
+                  </div>
+                </div>
+              ) : null,
+            )}
+            <RepositoryDetails locale={locale} />
+          </section>
+        ))
+      }
+    </div>
+  </div>
+</section>
+<script>
+  import { activity, fetchDays } from '../shared/calendar'
+  // Preserve the static snapshot when the service is unreachable.
+  fetchDays()
+    .then((days) => {
+      for (const mode of ['light', 'dark']) {
+        const { svg, title } = activity(
+          days,
+          document.documentElement.lang === 'es',
+          mode === 'dark',
+          true,
+        )
+        const src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)
+        document
+          .querySelectorAll<HTMLImageElement>('[data-calendar="' + mode + '"]')
+          .forEach((img) => {
+            img.src = src
+            img.alt = title
+          })
+      }
+    })
+    .catch(() => {})
+  import { gsap } from 'gsap'
+  const controls = document.querySelector<HTMLElement>('.controls')!
+  const designInputs = controls.querySelectorAll<HTMLInputElement>('[name="design"]')
+  const syncDesign = () => {
+    const active = Array.from(designInputs).find((input) => '#' + input.value === location.hash)
+    if (active) active.checked = true
+  }
+  syncDesign()
+  window.addEventListener('hashchange', syncDesign)
+  controls.addEventListener('change', (event) => {
+    const input = event.target as HTMLInputElement
+    if (input.name === 'design') history.replaceState(null, '', '#' + input.value)
+  })
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    function enter() {
+      const name = controls.querySelector<HTMLInputElement>('[name="design"]:checked')!.value
+      gsap.fromTo(
+        '.profile.' + name + ' > :not(details)',
+        { y: 14, opacity: 0.65 },
+        {
+          y: 0,
+          opacity: 1,
+          stagger: 0.055,
+          duration: 0.48,
+          ease: 'power3.out',
+          overwrite: true,
+          clearProps: 'transform,opacity',
+        },
+      )
+    }
+    enter()
+    controls.addEventListener('change', enter)
+    return () => controls.removeEventListener('change', enter)
+  })
+</script>

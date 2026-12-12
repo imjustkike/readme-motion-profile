@@ -28,8 +28,8 @@ export const guides: Record<Locale, Guide> = {
   en: {
     docs: [
       [
-        'Start in the browser',
-        'Open Customize profile in the demo. Try the three layouts, enter your details and download both SVGs. Copy the HTML into your README. Leave the image folder empty if you plan to commit the assets with your profile.',
+        'Find a visual direction',
+        'Explore the demos, then tell your agent what you want to keep or change. Orbit is a bespoke example. The generator provides three starting layouts.',
       ],
       [
         'Generate locally',
@@ -63,7 +63,7 @@ export const guides: Record<Locale, Guide> = {
       ],
       [
         'Tools and limits',
-        'The editor runs locally in the browser. Node 24 and npm are for the generator and docs. No database or API key is required. These examples use static files. Updating live data requires scheduled generation or a separate service.',
+        'Node 24 and npm are for the generator and docs. No database or API key is required. These examples use static files. Updating live data requires scheduled generation or a separate service.',
       ],
     ],
     'docs/workflow': [
@@ -71,7 +71,8 @@ export const guides: Record<Locale, Guide> = {
         'Give your agent a brief',
         'Open the cloned repository in a coding agent. Point it at the bundled instructions and describe your identity, visual direction and hosting choice.',
         `Read skills/readme-motion-profile/SKILL.md.
-Design a Bento profile for Alex Rivera, a mobile developer in Madrid.
+Design a profile for Alex Rivera, a mobile developer in Madrid.
+Create an original SVG with an animated compass inspired by my maps app.
 Use https://example.com/ as the destination. Keep the SVGs in GitHub.
 Show both themes and preserve my README. Stop before publishing.`,
       ],
@@ -131,8 +132,8 @@ Show both themes and preserve my README. Stop before publishing.`,
   es: {
     docs: [
       [
-        'Empieza en el navegador',
-        'Abre Personalizar perfil en la demo. Prueba los tres diseños, escribe tus datos y descarga los dos SVG. Copia el HTML en tu README. Deja vacía la carpeta web si vas a guardar las imágenes en el repositorio.',
+        'Define tu estilo',
+        'Explora las demos y describe a tu agente qué te gusta y qué cambiarías. Orbit es una ilustración a medida. El generador ofrece tres diseños de partida.',
       ],
       [
         'Genera los archivos en local',
@@ -166,7 +167,7 @@ Show both themes and preserve my README. Stop before publishing.`,
       ],
       [
         'Herramientas y límites',
-        'El editor funciona en tu navegador. Usa Node 24 y npm para el generador y la web. No necesitas base de datos ni claves de API. Estos ejemplos son archivos estáticos. Para actualizar datos en vivo necesitas una tarea programada o un servicio adicional.',
+        'Usa Node 24 y npm para el generador y la web. No necesitas base de datos ni claves de API. Estos ejemplos son archivos estáticos. Para actualizar datos en vivo necesitas una tarea programada o un servicio adicional.',
       ],
     ],
     'docs/workflow': [
@@ -174,7 +175,8 @@ Show both themes and preserve my README. Stop before publishing.`,
         'Dale contexto a tu agente',
         'Abre el repositorio clonado en tu agente de programación. Indícale dónde están las instrucciones y describe tu identidad, estilo visual y alojamiento.',
         `Lee skills/readme-motion-profile/SKILL.md.
-Crea un perfil Bento para Alex Rivera, desarrollador móvil en Madrid.
+Crea un perfil para Alex Rivera, desarrollador móvil en Madrid.
+Dibuja una brújula animada en SVG inspirada en mi app de mapas.
 Usa https://example.com/ como destino y guarda los SVG en GitHub.
 Muéstrame ambos temas, conserva mi README y espera antes de publicar.`,
       ],

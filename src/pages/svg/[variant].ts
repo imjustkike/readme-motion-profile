@@ -1,3 +1,5 @@
+import { insights } from '../../shared/insights'
+import { orbit } from '../../shared/orbit'
 import {
   demo,
   render,
@@ -7,7 +9,7 @@ import {
 import { languages, messages, type Locale } from '../../shared/messages'
 export function getStaticPaths() {
   return languages.flatMap((locale) =>
-    templates.flatMap((template) =>
+    ['commits', 'files', 'orbit', ...templates].flatMap((template) =>
       themes.map((theme) => ({
         params: { variant: (locale === 'es' ? 'es-' : '') + template + '-' + theme + '.svg' },
         props: { locale, template, theme },
@@ -18,7 +20,11 @@ export function getStaticPaths() {
 export function GET({ props }: { props: { locale: Locale; template: string; theme: string } }) {
   const { locale, template, theme } = props
   return new Response(
-    render({ ...demo, locale, role: messages[locale].demoRole }, template, theme),
+    template === 'commits' || template === 'files'
+      ? insights(locale, theme, template)
+      : template === 'orbit'
+        ? orbit(locale, theme)
+        : render({ ...demo, locale, role: messages[locale].demoRole }, template, theme),
     { headers: { 'Content-Type': 'image/svg+xml; charset=utf-8' } },
   )
 }

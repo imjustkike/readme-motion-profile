@@ -11,9 +11,11 @@
 
 [Requirements](REQUIREMENTS.md) · [Agent workflow](workflows/create-profile.md) · [Skill](skills/readme-motion-profile/SKILL.md) · [Credits](CREDITS.md)
 
-## Try the editor
+## Explore the demos
 
-Run the site locally, choose a layout and open **Customize profile**. Download both files and copy the HTML. The website supports English and Spanish with System, Light, Dark and Forest themes. The preview switch controls the GitHub artwork separately.
+**Full GitHub profiles** · [Orbit](examples/profiles/orbit/README.md) · [Editorial](examples/profiles/editorial/README.md) · [Terminal](examples/profiles/terminal/README.md) · [Bento](examples/profiles/bento/README.md)
+
+Run the site locally and open /demos/ for Orbit, Editorial, Terminal and Bento in both GitHub themes. Use the [agent workflow](workflows/create-profile.md) to create your own artwork.
 
 ## Generate a profile
 

@@ -56,8 +56,8 @@ export function render(input, template, theme) {
   const { name, role, location } = normalize(input)
   const dark = theme === 'dark'
   const [ink, paper, accent, soft] = dark
-    ? ['#faf7ed', '#191917', '#ff6037', '#323230']
-    : ['#191917', '#f9f7ef', '#ff5127', '#e8e5da']
+    ? ['#ffffff', '#18131c', '#ff93d6', '#2d2431']
+    : ['#18131c', '#ffffff', '#ff78ca', '#fff0f8']
   const text = (x, y, size, value, extra = '') =>
     `<text x="${x}" y="${y}" font-size="${size}" ${extra}>${value}</text>`
   const shapes = Array.from(

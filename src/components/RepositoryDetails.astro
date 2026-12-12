@@ -1,0 +1,230 @@
+---
+import { messages, type Locale } from '../shared/messages'
+import { revision, totalCommits, totalFiles } from '../shared/insights'
+interface Props {
+  locale: Locale
+}
+const { locale } = Astro.props
+const t = messages[locale]
+const es = locale === 'es'
+const source = (chart: string, mode: string) =>
+  '/svg/' + (es ? 'es-' : '') + chart + '-' + mode + '.svg'
+---
+
+<details class="metrics">
+  <summary>
+    <svg
+      class="branch"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      aria-hidden="true"
+    >
+      <circle cx="6" cy="5" r="2.5"></circle><circle cx="6" cy="19" r="2.5"></circle><circle
+        cx="18"
+        cy="5"
+        r="2.5"></circle>
+      <path d="M6 8v8m12-8c0 6-12 3-12 8"></path>
+    </svg>
+    <span
+      ><b>{es ? 'Detalles del repositorio' : 'Repository details'}</b>
+      <small>{totalCommits} commits · {totalFiles} {es ? 'archivos en' : 'files in'} src/</small
+      ></span
+    >
+    <svg
+      class="chevron"
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      aria-hidden="true"><path d="m5 8 5 5 5-5"></path></svg
+    >
+  </summary>
+  <div class="panel">
+    <div class="charts">
+      {
+        (['light', 'dark'] as const).map((mode) => (
+          <>
+            <img
+              class={mode}
+              width="380"
+              height="254"
+              src={source('commits', mode)}
+              alt={t.altCommits}
+            />
+            <img
+              class={mode}
+              width="406"
+              height="254"
+              src={source('files', mode)}
+              alt={t.altFiles}
+            />
+          </>
+        ))
+      }
+    </div>
+    <div class="attribution">
+      <a href={'https://github.com/imjustkike/imjustkike/tree/' + revision}
+        >imjustkike/imjustkike ↗</a
+      >
+      <span>{t.snapshot}</span>
+    </div>
+  </div>
+</details>
+<style>
+  .metrics {
+    border: 1px solid var(--edge);
+    border-radius: 16px;
+    min-width: 0;
+    background: var(--base);
+    font:
+      500 15px Arial,
+      sans-serif;
+  }
+  summary {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    cursor: pointer;
+    padding: clamp(12px, 2.4cqw, 20px);
+    border-radius: 15px;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary:hover,
+  .metrics[open] summary {
+    background: var(--tint);
+  }
+  summary span {
+    flex: 1;
+  }
+  small {
+    display: block;
+    color: var(--dim);
+    margin-top: 5px;
+    font: 12px/1.35 monospace;
+  }
+  .branch {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    padding: 8px;
+    color: #221123;
+    background: var(--pink);
+    border-radius: 11px;
+  }
+  .chevron {
+    width: 21px;
+    flex-shrink: 0;
+    color: var(--link);
+  }
+  .metrics[open] .chevron {
+    transform: rotate(180deg);
+  }
+  .panel {
+    overflow: hidden;
+  }
+  .charts {
+    display: grid;
+    grid-template-columns: 380fr 406fr;
+    gap: 12px;
+    padding: 2cqw;
+  }
+  .attribution {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 9px;
+    flex-wrap: wrap;
+    padding: 6px 2.4cqw 18px;
+    font: 12px/1.5 monospace;
+    color: var(--dim);
+  }
+  .attribution a {
+    font-weight: bold;
+    color: var(--link);
+  }
+  @container (max-width:540px) {
+    .charts {
+      grid-template-columns: 1fr;
+    }
+    summary {
+      gap: 9px;
+      font-size: 14px;
+    }
+    .branch {
+      width: 30px;
+      height: 30px;
+      padding: 5px;
+    }
+    small {
+      font-size: 11px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .chevron,
+    summary {
+      transition:
+        transform 0.32s ease,
+        background 0.25s;
+    }
+  }
+</style>
+<script>
+  import { gsap } from 'gsap'
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    const dispose = Array.from(
+      document.querySelectorAll<HTMLDetailsElement>('.metrics'),
+      (details) => {
+        const summary = details.querySelector('summary')!
+        const panel = details.querySelector<HTMLElement>('.panel')!
+        const entries = panel.querySelectorAll('.charts img,.attribution')
+        let expanded = details.open
+        let transition: gsap.core.Timeline | undefined
+        function toggle(event: MouseEvent) {
+          event.preventDefault()
+          transition?.kill()
+          expanded = !expanded
+          const height = details.open ? panel.getBoundingClientRect().height : 0
+          details.open = true
+          transition = gsap.timeline({
+            onComplete: () => {
+              details.open = expanded
+              gsap.set(panel, { clearProps: 'height,opacity' })
+              gsap.set(entries, { clearProps: 'transform,opacity' })
+            },
+          })
+          transition.fromTo(
+            panel,
+            { height },
+            {
+              height: expanded ? 'auto' : 0,
+              opacity: expanded ? 1 : 0,
+              duration: expanded ? 0.46 : 0.3,
+              ease: 'power3.inOut',
+            },
+          )
+          if (expanded)
+            transition.fromTo(
+              entries,
+              { y: 12, opacity: 0.35 },
+              { y: 0, opacity: 1, stagger: 0.035, duration: 0.32, clearProps: 'transform,opacity' },
+              0.1,
+            )
+        }
+        summary.addEventListener('click', toggle)
+        return () => {
+          summary.removeEventListener('click', toggle)
+          transition?.kill()
+          details.open = expanded
+          gsap.set(panel, { clearProps: 'height,opacity' })
+          gsap.set(entries, { clearProps: 'transform,opacity' })
+        }
+      },
+    )
+    return () => dispose.forEach((cleanup) => cleanup())
+  })
+</script>

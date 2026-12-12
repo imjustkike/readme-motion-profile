@@ -7,6 +7,7 @@ const read = (path) => readFileSync('dist/' + path, 'utf8')
 const sitemap = read('sitemap.xml')
 const routes = [
   '',
+  'demos/',
   'docs/',
   'docs/workflow/',
   'docs/requirements/',
@@ -52,13 +53,51 @@ for (const lang of ['en', 'es']) {
       assert.ok(html.includes(lang === 'es' ? 'Bosque' : 'Forest'))
       assert.ok(html.includes(lang === 'es' ? 'Requisitos' : 'Requirements'))
     })
-  test(lang + ' editor offers both downloads and translated SVGs', () => {
+  test(
+    lang + ' complete profiles include navigation, stack, social links and dated repository charts',
+    () => {
+      const gallery = read(prefix + 'demos/index.html')
+      const profiles = gallery.split('<section class="profile ').slice(1)
+      assert.equal(profiles.length, 4)
+      for (const profile of profiles) {
+        assert.doesNotMatch(profile, /imjustkike.com\/work\/|class="alternate"|class="logos"/)
+        for (const token of [
+          'linkedin.com/in/imjustkike',
+          'instagram.com/kike.dev',
+          'React Native',
+          'Firebase',
+          'github.com/imjustkike',
+          'class="metrics"',
+          '2026',
+        ]) {
+          assert.ok(profile.includes(token), token)
+        }
+        for (const theme of ['light', 'dark']) {
+          for (const chart of ['files', 'commits']) {
+            const file = 'svg/' + (prefix ? 'es-' : '') + chart + '-' + theme + '.svg'
+            assert.ok(profile.includes('src="/' + file + '"'))
+            const svg = read(file)
+            assert.match(svg, /prefers-reduced-motion/)
+            assert.doesNotMatch(svg, /<script|NaN|undefined/)
+            assert.ok(svg.includes(chart === 'files' ? '>58<' : '>37 commits<'))
+          }
+        }
+      }
+    },
+  )
+  test(lang + ' landing compares profiles and gallery exposes both SVG themes', () => {
     const html = read(prefix + 'index.html')
-    assert.ok(html.includes(lang === 'es' ? 'Personalizar perfil' : 'Customize profile'))
+    const gallery = read(prefix + 'demos/index.html')
+    assert.ok(html.includes(lang === 'es' ? 'Antes' : 'Before'))
+    assert.ok(html.includes(lang === 'es' ? 'Después' : 'After'))
+    assert.ok(html.includes('href="/' + prefix + 'demos/"'))
+    assert.doesNotMatch(html + gallery, /<form|#studio|id="editor"/)
     for (const theme of ['light', 'dark']) {
-      assert.ok(html.includes('download="editorial-' + theme + '.svg"'))
-      for (const template of ['editorial', 'bento', 'terminal']) {
-        const svg = read('svg/' + (prefix ? 'es-' : '') + template + '-' + theme + '.svg')
+      for (const template of ['orbit', 'editorial', 'bento', 'terminal']) {
+        const path = 'svg/profile-' + lang + '-brand-' + template + '-' + theme + '.svg'
+        assert.ok(gallery.includes('src="/' + path + '"'))
+        const svg = read(path)
+        assert.doesNotMatch(svg, /<script/i)
         assert.ok(svg.includes(lang === 'es' ? 'Desarrollador full stack' : 'Full-stack developer'))
         assert.ok(svg.includes('prefers-reduced-motion'))
       }
