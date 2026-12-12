@@ -1,0 +1,569 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n'
+import { messages, type Locale } from '../shared/messages'
+import { menu } from '../shared/profile-art'
+import { repoDays } from '../shared/calendar'
+interface Props {
+  locale: Locale
+}
+const { locale } = Astro.props
+const es = locale === 'es'
+const t = messages[locale]
+const img = (key: string, mode: string) =>
+  '/svg/profile-' + locale + '-' + key + '-' + mode + '.svg'
+const themes = ['light', 'dark']
+const tools = 'TypeScript · React Native · Expo · Firebase · Node.js · JavaScript'
+const days = repoDays.slice(-13 * 7)
+const commits = days.reduce((sum, d) => sum + d.count, 0)
+const period = es ? '13 sep – 12 dic 2026' : 'Sep 13 – Dec 12, 2026'
+const demo = getRelativeLocaleUrl(locale, 'demos') + '#orbit'
+const replay = es ? 'Repetir transformación' : 'Replay transformation'
+---
+
+<section class="compare" aria-label={t.compare}>
+  <div class="window">
+    <div class="file">
+      <svg viewBox="0 0 24 24" aria-hidden="true"
+        ><path d="M2 5Q7 3 12 6Q17 3 22 5V20Q17 18 12 21Q7 18 2 20ZM12 6V21"></path></svg
+      >
+      <span><b>imjustkike</b> / README.md</span>
+      <a href={demo}>{es ? 'Ver perfil' : 'View profile'} ↗</a>
+    </div>
+    <div class="canvas">
+      <div class="plain">
+        <strong>{t.greeting}</strong>
+        <p>{t.demoRole} · Madrid, ES</p>
+        <p>{t.bio}</p>
+        <b>{t.stack}</b>
+        <p>{tools}</p>
+        <p>{commits} commits · imjustkike/imjustkike · {period}</p>
+        <span>GitHub · LinkedIn · imjustkike.com</span>
+      </div>
+      <div class="result">
+        <div class="headline">
+          <div class="shortcuts">
+            {
+              Object.entries(menu).map(([key, labels]) => (
+                <a
+                  href={
+                    key === 'github'
+                      ? 'https://github.com/imjustkike'
+                      : 'https://imjustkike.com/' + key + '/'
+                  }
+                >
+                  {themes.map((mode) => (
+                    <img
+                      class={mode}
+                      src={img(key, mode)}
+                      width="240"
+                      height="64"
+                      alt={labels[es ? 1 : 0]}
+                    />
+                  ))}
+                </a>
+              ))
+            }
+          </div>
+          <a href={demo} class="logo"
+            >{
+              themes.map((mode) => (
+                <img
+                  class={mode}
+                  src={img('brand-orbit', mode)}
+                  width="800"
+                  height="290"
+                  fetchpriority="high"
+                  alt={'Kike García · ' + t.demoRole + ' · Madrid, ES'}
+                />
+              ))
+            }</a
+          >
+        </div>
+        <p class="bio">
+          {
+            es
+              ? 'Del diseño gráfico en Venezuela a crear'
+              : 'From graphic design in Venezuela to building'
+          }
+          <em>{es ? 'apps web y móviles' : 'web and mobile apps'}</em>
+          {es ? 'en Madrid.' : 'in Madrid.'}
+        </p>
+        <a class="tech" href="https://imjustkike.com/stack/"
+          >{
+            themes.map((mode) => (
+              <img class={mode} src={img('tools', mode)} width="720" height="80" alt={tools} />
+            ))
+          }</a
+        >
+        <a
+          class="history"
+          href="https://github.com/imjustkike/imjustkike"
+          aria-label={commits + ' commits · imjustkike/imjustkike · ' + period}
+        >
+          <div>
+            <strong>{commits} commits</strong><span>imjustkike/imjustkike ↗</span><small
+              >{period}</small
+            >
+          </div>
+          <svg viewBox="0 0 206 110" aria-hidden="true">
+            {
+              days.map(({ count, date }, i) => (
+                <rect
+                  x={Math.floor(i / 7) * 16}
+                  y={(i % 7) * 16}
+                  width="13"
+                  height="13"
+                  rx="3"
+                  class={count > 7 ? 'peak' : count > 1 ? 'high' : count ? 'active' : ''}
+                >
+                  <title>
+                    {date} · {count}
+                  </title>
+                </rect>
+              ))
+            }
+          </svg>
+        </a>
+      </div>
+      <span class="edge" aria-hidden="true"></span>
+    </div>
+    <div class="scrubber" role="group" aria-label={t.compare}>
+      <label><input type="radio" name="version" value="0" />{t.before}</label>
+      <div class="rail" hidden>
+        <input type="range" min="0" max="100" value="100" aria-label={t.compare} />
+        <div class="track">
+          <span
+            ><svg viewBox="0 0 24 24" aria-hidden="true"
+              ><path d="m9 7-5 5 5 5m6-10 5 5-5 5"></path></svg
+            ></span
+          >
+        </div>
+      </div>
+      <label><input type="radio" name="version" value="100" checked />{t.after}</label>
+      <button hidden type="button" aria-label={replay} title={replay}
+        ><svg viewBox="0 0 24 24" aria-hidden="true"
+          ><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"></path></svg
+        ></button
+      >
+    </div>
+  </div>
+</section>
+<style>
+  .compare {
+    --reveal: 100%;
+    --rose: light-dark(#a51269, #ff9cd8);
+    width: 100%;
+    container-type: inline-size;
+    position: relative;
+    isolation: isolate;
+  }
+  .compare:before {
+    content: '';
+    position: absolute;
+    inset: -4% -3%;
+    z-index: -1;
+    background:
+      radial-gradient(
+        ellipse at 74% 40%,
+        color-mix(in srgb, var(--accent) 32%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(ellipse at 18% 72%, #9462ec26, transparent 58%);
+    filter: blur(20px);
+  }
+  .window {
+    border: 1px solid var(--line);
+    border-radius: clamp(16px, 3.8cqw, 26px);
+    background: var(--surface);
+    overflow: hidden;
+    box-shadow:
+      0 24px 56px -28px #50123f55,
+      0 5px 0 -1px var(--stage),
+      0 6px 0 var(--line);
+  }
+  .file,
+  .scrubber {
+    display: flex;
+    align-items: center;
+    padding: 0 4cqw;
+    gap: 2cqw;
+    min-height: clamp(42px, 8cqw, 54px);
+  }
+  .file {
+    border-bottom: 1px solid var(--line);
+    font: clamp(10px, 2.25cqw, 14px) monospace;
+    color: var(--muted);
+  }
+  .file b {
+    color: var(--ink);
+  }
+  .file a {
+    margin-left: auto;
+    font:
+      600 clamp(11px, 2.35cqw, 14px) Arial,
+      sans-serif;
+    color: var(--rose);
+  }
+  .file svg,
+  .scrubber svg {
+    width: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .canvas {
+    position: relative;
+    display: grid;
+    isolation: isolate;
+  }
+  .plain,
+  .result {
+    grid-area: 1/1;
+    min-width: 0;
+    background: var(--surface);
+    padding: 4cqw 5cqw;
+  }
+  .plain {
+    display: grid;
+    align-content: center;
+    gap: 2.5cqw;
+    font-size: clamp(11px, 3.1cqw, 18px);
+    line-height: 1.4;
+  }
+  .plain strong {
+    font-size: 1.55em;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 1.6cqw;
+    letter-spacing: -0.03em;
+  }
+  .plain span {
+    color: var(--focus);
+    text-decoration: underline;
+  }
+  .result {
+    display: grid;
+    gap: 3.3cqw;
+    align-content: center;
+    clip-path: inset(0 calc(100% - var(--reveal)) 0 0);
+  }
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .compare:not([data-enhanced]) {
+      --reveal: 0%;
+    }
+  }
+  .compare:not([data-enhanced]):has([value='0']:checked) {
+    --reveal: 0%;
+  }
+  .compare:not([data-enhanced]):has([value='0']:checked) .result {
+    visibility: hidden;
+  }
+  .headline {
+    display: grid;
+    grid-template-columns: 24fr 72fr;
+    gap: 4%;
+    align-items: center;
+  }
+  .result a {
+    display: block;
+  }
+  .result img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .result img.dark {
+    display: none;
+  }
+  :global(:root:is([data-theme='dark'], [data-theme='forest'])) .result img.dark {
+    display: block;
+  }
+  :global(:root:is([data-theme='dark'], [data-theme='forest'])) .result img.light {
+    display: none;
+  }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme])) .result img.dark {
+      display: block;
+    }
+    :global(:root:not([data-theme])) .result img.light {
+      display: none;
+    }
+  }
+  .bio {
+    font-size: clamp(14px, 4.2cqw, 27px);
+    line-height: 1.12;
+    letter-spacing: -0.042em;
+    font-weight: 650;
+    text-wrap: balance;
+  }
+  .bio em {
+    font:
+      italic 1.08em/1 Georgia,
+      serif;
+    letter-spacing: -0.05em;
+    color: var(--rose);
+  }
+  .tech {
+    padding-block: 2.4cqw;
+    border-block: 1px solid var(--line);
+  }
+  .result .history {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 3cqw;
+  }
+  .history div {
+    display: grid;
+    gap: 0.85cqw;
+  }
+  .history strong {
+    font-size: 5.2cqw;
+    letter-spacing: -0.055em;
+  }
+  .history span,
+  .history small {
+    font: clamp(9px, 2.5cqw, 15px) monospace;
+  }
+  .history span {
+    color: var(--rose);
+  }
+  .history small {
+    color: var(--muted);
+  }
+  .history svg {
+    width: 42%;
+    fill: color-mix(in srgb, var(--muted) 12%, var(--surface));
+  }
+  .active {
+    fill: color-mix(in srgb, var(--accent) 64%, var(--surface));
+  }
+  .high {
+    fill: var(--accent);
+  }
+  .peak {
+    fill: var(--rose);
+  }
+  .edge {
+    position: absolute;
+    pointer-events: none;
+    inset: 0 auto 0 var(--reveal);
+    width: 2px;
+    background: var(--accent);
+    box-shadow: 0 0 16px var(--accent);
+    opacity: 0;
+  }
+  .compare[data-mixed] .edge {
+    opacity: 1;
+  }
+  .scrubber {
+    border-top: 1px solid var(--line);
+    min-height: clamp(48px, 10cqw, 64px);
+    background: color-mix(in srgb, var(--stage) 50%, var(--surface));
+    justify-content: center;
+  }
+  .scrubber label,
+  .scrubber button {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    font:
+      700 clamp(12px, 2.55cqw, 15px) Arial,
+      sans-serif;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .scrubber label:has(:checked) {
+    color: var(--rose);
+  }
+  .scrubber input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    margin: 0;
+    cursor: pointer;
+    z-index: 1;
+  }
+  .scrubber :is(label, .rail):has(:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  .rail {
+    flex: 1;
+    position: relative;
+    height: 42px;
+    margin-inline: 1cqw;
+  }
+  .rail input {
+    cursor: ew-resize;
+  }
+  .track {
+    position: absolute;
+    inset: 50% 15px auto;
+    height: 5px;
+    border-radius: 10px;
+    transform: translateY(-50%);
+    background: linear-gradient(to right, var(--accent) var(--reveal), var(--line) var(--reveal));
+  }
+  .track span {
+    position: absolute;
+    left: var(--reveal);
+    top: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    background: var(--ink);
+    color: var(--surface);
+    display: grid;
+    place-items: center;
+  }
+  .scrubber button {
+    border: 0;
+    background: none;
+    color: var(--ink);
+    width: 36px;
+    padding: 0;
+  }
+  .scrubber [hidden] {
+    display: none;
+  }
+  @container (max-width:340px) {
+    .file svg {
+      display: none;
+    }
+    .history svg {
+      width: 37%;
+    }
+    .plain {
+      font-size: 10px;
+    }
+  }
+  @media (max-width: 900px) {
+    .compare {
+      width: min(100%, 550px);
+      justify-self: center;
+    }
+  }
+  @media (min-width: 901px) {
+    .compare {
+      justify-self: center;
+      max-inline-size: min(100%, max(400px, 73svh));
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .scrubber button svg {
+      transition: transform 0.4s;
+    }
+    .scrubber button:hover svg {
+      transform: rotate(-60deg);
+    }
+    .shortcuts a:hover {
+      transform: translateX(3px);
+    }
+    .shortcuts a {
+      transition: transform 0.25s;
+    }
+  }
+</style>
+<script>
+  import { gsap } from 'gsap'
+  const card = document.querySelector<HTMLElement>('.compare')!
+  const range = card.querySelector<HTMLInputElement>('[type="range"]')!
+  const radios = Array.from(card.querySelectorAll<HTMLInputElement>('[name="version"]'))
+  const replay = card.querySelector('button')!
+  const result = card.querySelector<HTMLElement>('.result')!
+  const plain = card.querySelector<HTMLElement>('.plain')!
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+  const labels = radios.map((input) => input.parentElement!.textContent!.trim())
+  const state = { progress: Number(radios.find((input) => input.checked)?.value ?? 100) }
+  const frame = card.querySelector<HTMLElement>('.window')!
+  let observer: IntersectionObserver | undefined
+  let transition: gsap.core.Timeline | undefined
+  function stop() {
+    observer?.disconnect()
+    observer = undefined
+    transition?.kill()
+    gsap.set(frame, { clearProps: 'transform' })
+  }
+  function paint() {
+    const value = Math.round(state.progress)
+    range.value = String(value)
+    range.setAttribute(
+      'aria-valuetext',
+      value === 0 ? labels[0] : value === 100 ? labels[1] : labels[1] + ' ' + value + '%',
+    )
+    card.style.setProperty('--reveal', state.progress + '%')
+    card.toggleAttribute('data-mixed', value > 0 && value < 100)
+    result.inert = value !== 100
+    plain.inert = value === 100
+    for (const input of radios) input.checked = Number(input.value) === value
+  }
+  function move(progress: number) {
+    stop()
+    if (reduced.matches) {
+      state.progress = progress
+      paint()
+      return
+    }
+    transition = gsap
+      .timeline()
+      .to(state, { progress, duration: 0.55, ease: 'power3.inOut', onUpdate: paint })
+  }
+
+  function unveil() {
+    stop()
+    if (reduced.matches) return move(100)
+    transition = gsap.timeline({ defaults: { ease: 'power2.inOut' } })
+    if (state.progress > 0) transition.to(state, { progress: 0, duration: 0.38, onUpdate: paint })
+
+    // A quick glimpse, a double take, then a soft landing.
+    transition
+      .to(state, { progress: 39, duration: 0.48, ease: 'power3.out', onUpdate: paint }, '+=.24')
+      .to(state, { progress: 5, duration: 0.34, onUpdate: paint }, '+=.07')
+      .to(state, { progress: 12, duration: 0.18, ease: 'power2.out', onUpdate: paint })
+      .to(state, { progress: 9, duration: 0.14, onUpdate: paint })
+      .to(state, { progress: 100, duration: 0.77, ease: 'power3.inOut', onUpdate: paint }, '+=.19')
+      .to(frame, { scale: 1.014, y: -4, duration: 0.22, ease: 'power2.out' }, '-=.25')
+      .to(frame, {
+        scale: 1,
+        y: 0,
+        duration: 0.55,
+        ease: 'elastic.out(1,0.42)',
+        clearProps: 'transform',
+      })
+  }
+
+  range.addEventListener('pointerdown', stop)
+  range.addEventListener('input', () => {
+    stop()
+    state.progress = range.valueAsNumber
+    paint()
+  })
+  radios.forEach((input) => input.addEventListener('click', () => move(Number(input.value))))
+  replay.addEventListener('click', unveil)
+  reduced.addEventListener('change', () => {
+    replay.hidden = reduced.matches
+    if (reduced.matches && (observer || transition?.isActive())) move(100)
+  })
+  if (!reduced.matches && state.progress === 100 && 'IntersectionObserver' in window) {
+    state.progress = 0
+    observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.intersectionRatio >= 0.45)) unveil()
+      },
+      { threshold: 0.45 },
+    )
+    observer.observe(card)
+  }
+  card.dataset.enhanced = ''
+  card.querySelector<HTMLElement>('.rail')!.hidden = false
+  replay.hidden = reduced.matches
+  paint()
+</script>

@@ -2,13 +2,13 @@
 import { getRelativeLocaleUrl } from 'astro:i18n'
 import { messages, type Locale } from '../shared/messages'
 import '../styles/showcase.css'
+import ProfileComparison from './ProfileComparison.astro'
 interface Props {
   locale: Locale
 }
 const { locale } = Astro.props
 const t = messages[locale]
 const url = (path: string) => getRelativeLocaleUrl(locale, path)
-const orbit = '/svg/' + (locale === 'es' ? 'es-' : '') + 'orbit-'
 ---
 
 <section class="hero">
@@ -34,46 +34,7 @@ const orbit = '/svg/' + (locale === 'es' ? 'es-' : '') + 'orbit-'
       <a href={url('demos')}>{t.tryDemo} ↗</a>
     </div>
   </div>
-  <div class="compare">
-    <div class="switch" role="group" aria-label={t.compare}>
-      <label><input type="radio" name="version" value="before" />{t.before}</label>
-      <label><input type="radio" name="version" value="after" checked />{t.after}</label>
-    </div>
-    <div class="repo">
-      <div class="file">
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 16 16"
-          stroke="currentColor"
-          fill="none"
-          aria-hidden="true"
-          ><path d="M2 3Q5 2 8 4Q11 2 14 3V13Q11 12 8 14Q5 12 2 13ZM8 4V14" stroke-width="1.5"
-          ></path></svg
-        >
-        <b>imjustkike</b> / README.md
-      </div>
-      <div class="snapshot">
-        <div class="plain"><strong>{t.greeting}</strong>{t.demoRole} · Madrid, ES</div>
-        <div class="artwork">
-          {
-            ['light', 'dark'].map((mode) => (
-              <img
-                class={mode}
-                width="800"
-                height="340"
-                src={orbit + mode + '.svg'}
-                alt={'Kike García · ' + t.demoRole + ' · Madrid, ES · Orbit'}
-              />
-            ))
-          }
-        </div>
-      </div>
-      <div class="file signature">
-        @imjustkike <a href="https://www.imjustkike.com/">imjustkike.com ↗</a>
-      </div>
-    </div>
-  </div>
+  <ProfileComparison locale={locale} />
 </section>
 <section class="brief">
   <div>
@@ -101,9 +62,6 @@ const orbit = '/svg/' + (locale === 'es' ? 'es-' : '') + 'orbit-'
 </section>
 <script>
   import { gsap } from 'gsap'
-  const compare = document.querySelector<HTMLElement>('.compare')!
-  const plain = compare.querySelector<HTMLElement>('.plain')!
-  const picture = compare.querySelector<HTMLElement>('.artwork')!
   const motion = gsap.matchMedia()
   motion.add('(prefers-reduced-motion: no-preference)', () => {
     const path = document.querySelector<SVGPathElement>('.pitch path')!
@@ -117,35 +75,12 @@ const orbit = '/svg/' + (locale === 'es' ? 'es-' : '') + 'orbit-'
         stagger: 0.07,
         clearProps: 'transform,opacity',
       })
-      .from('.repo', { y: 22, rotation: 2, duration: 0.85, clearProps: 'transform' }, 0.12)
       .fromTo(
         path,
         { strokeDasharray: length, strokeDashoffset: length },
         { strokeDashoffset: 0, duration: 0.95 },
         0.36,
       )
-    const layers = [plain, picture]
-    function reveal(delay = 0) {
-      const after = compare.querySelector<HTMLInputElement>('input:checked')!.value === 'after'
-      gsap.killTweensOf(layers)
-      gsap.set(layers, { visibility: 'visible', zIndex: 0, clipPath: 'none' })
-      gsap.fromTo(
-        after ? picture : plain,
-        { zIndex: 1, clipPath: 'inset(0 100% 0 0)' },
-        {
-          clipPath: 'inset(0 0% 0 0)',
-          delay,
-          duration: delay ? 1 : 0.6,
-          ease: 'power3.inOut',
-          onComplete: () => {
-            gsap.set(layers, { clearProps: 'visibility,zIndex,clipPath' })
-          },
-        },
-      )
-    }
-    const change = () => reveal()
-    if (compare.querySelector('[value="after"]:checked')) reveal(0.85)
-    compare.addEventListener('change', change)
     const observer = new IntersectionObserver((entries) => {
       if (!entries.some((entry) => entry.isIntersecting)) return
       gsap.from('.brief li', {
@@ -159,11 +94,6 @@ const orbit = '/svg/' + (locale === 'es' ? 'es-' : '') + 'orbit-'
       observer.disconnect()
     })
     observer.observe(document.querySelector('.brief')!)
-    return () => {
-      compare.removeEventListener('change', change)
-      observer.disconnect()
-      gsap.killTweensOf(layers)
-      gsap.set(layers, { clearProps: 'visibility,zIndex,clipPath' })
-    }
+    return () => observer.disconnect()
   })
 </script>

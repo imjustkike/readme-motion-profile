@@ -54,7 +54,7 @@ export const messages = {
     altFiles: '58 files in src, including 31 Astro and 22 TypeScript files.',
     process: 'From a brief to a README',
     request:
-      '“I build web apps in Madrid. Give my name room to breathe and draw a pink planet with a tiny moon in orbit.”',
+      '“I build web apps in Madrid. Wrap a pink orbit around my logo and show my tools and GitHub activity.”',
     steps: [
       [
         'Describe your style',
@@ -126,7 +126,7 @@ export const messages = {
     altFiles: '58 archivos en src, incluidos 31 de Astro y 22 de TypeScript.',
     process: 'De una idea a tu README',
     request:
-      '«Desarrollo aplicaciones web en Madrid. Deja espacio alrededor de mi nombre y dibuja un planeta rosa con una pequeña luna en órbita».',
+      '«Desarrollo aplicaciones web en Madrid. Dibuja una órbita rosa alrededor de mi logo y muestra mis herramientas y mi actividad en GitHub».',
     steps: [
       [
         'Describe tu estilo',

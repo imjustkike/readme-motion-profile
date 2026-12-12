@@ -91,6 +91,16 @@ for (const lang of ['en', 'es']) {
     assert.ok(html.includes(lang === 'es' ? 'Antes' : 'Before'))
     assert.ok(html.includes(lang === 'es' ? 'Después' : 'After'))
     assert.ok(html.includes('href="/' + prefix + 'demos/"'))
+    assert.ok(html.includes('href="/' + prefix + 'demos/#orbit"'))
+    assert.ok(html.includes('type="range" min="0" max="100" value="100"'))
+    assert.ok(html.includes(lang === 'es' ? 'Repetir transformación' : 'Replay transformation'))
+    assert.equal(html.match(/<rect\b/g)?.length, 91)
+    assert.match(html, /23 commits/)
+    for (const mode of ['light', 'dark']) {
+      for (const asset of ['brand-orbit', 'about', 'github', 'stack', 'contact', 'tools']) {
+        assert.ok(html.includes('src="/svg/profile-' + lang + '-' + asset + '-' + mode + '.svg"'))
+      }
+    }
     assert.doesNotMatch(html + gallery, /<form|#studio|id="editor"/)
     for (const theme of ['light', 'dark']) {
       for (const template of ['orbit', 'editorial', 'bento', 'terminal']) {

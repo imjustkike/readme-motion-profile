@@ -16,15 +16,6 @@
   min-height: min(80svh, 840px);
   grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.14fr);
 }
-.compare {
-  position: relative;
-  padding: clamp(15px, 2.4vw, 36px);
-  border-radius: 20px;
-  background:
-    radial-gradient(color-mix(in srgb, var(--ink) 18%, transparent) 1px, transparent 1px) 0 0/14px
-      14px,
-    var(--stage);
-}
 .switch {
   display: flex;
   gap: 3px;
@@ -65,72 +56,11 @@
   outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
-.repo {
-  background: var(--surface);
-  padding: 4%;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  box-shadow:
-    0 10px 24px #0001,
-    0 3px 0 var(--line);
-}
-.file {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font: clamp(11px, 1vw, 14px) monospace;
-}
-.signature {
-  justify-content: space-between;
-  color: var(--muted);
-}
-.snapshot {
-  margin: 5% 0;
-  display: grid;
-  container-type: inline-size;
-}
-.snapshot > * {
-  grid-area: 1/1;
-  background: var(--surface);
-}
-.artwork .dark {
-  display: none;
-}
-:root:is([data-theme='dark'], [data-theme='forest']) .artwork .dark {
-  display: block;
-}
-:root:is([data-theme='dark'], [data-theme='forest']) .artwork .light {
-  display: none;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) .artwork .dark {
-    display: block;
-  }
-  :root:not([data-theme]) .artwork .light {
-    display: none;
-  }
-}
-.plain {
-  display: grid;
-  align-content: center;
-  gap: 3cqw;
-  font-size: 4cqw;
-}
-.plain strong {
-  font-size: 6cqw;
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 3cqw;
-}
-.snapshot img,
 .studies img {
   display: block;
   width: 100%;
   height: auto;
   border-radius: 6px;
-}
-.compare:has([value='before']:checked) .artwork,
-.compare:has([value='after']:checked) .plain {
-  visibility: hidden;
 }
 .brief {
   display: grid;
@@ -184,10 +114,6 @@ blockquote {
     grid-template-columns: 1fr;
     min-height: auto;
   }
-  .compare {
-    width: min(100%, 620px);
-    justify-self: center;
-  }
   .brief {
     grid-template-columns: 1fr;
   }
@@ -196,19 +122,12 @@ blockquote {
   }
 }
 @media (max-width: 560px) {
-  .compare {
-    padding: 14px 10px;
-  }
   .switch {
     margin-bottom: 12px;
   }
   .switch label {
     min-height: 34px;
     font-size: 13px;
-  }
-  .file {
-    font-size: 10px;
-    gap: 4px;
   }
   .brief {
     gap: 42px;
