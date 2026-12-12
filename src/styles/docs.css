@@ -57,6 +57,9 @@
   display: flex;
   align-items: center;
   text-align: left;
+  min-height: 44px;
+  background: var(--surface);
+  box-shadow: 0 2px var(--line);
   width: 100%;
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -74,6 +77,8 @@
   font: 12px var(--mono);
   border: 1px solid var(--line);
   border-radius: 5px;
+  background: var(--paper);
+  box-shadow: 0 1px var(--line);
   padding: 3px 6px;
   margin-left: auto;
 }
@@ -232,8 +237,10 @@
   font:
     600 12px Arial,
     sans-serif;
-  border-radius: 6px;
-  padding: 9px 7px;
+  border-radius: 9px;
+  border: 1px solid #ffffff30;
+  background: #ffffff0d;
+  padding: 8px 10px;
   margin-left: auto;
 }
 .copy-code svg {
@@ -243,8 +250,11 @@
 }
 .code-bar button:hover {
   background: #333944;
+  border-color: #ff93d6;
 }
 .code-bar .done {
+  background: #ff93d615;
+  border-color: #ff93d682;
   color: #ffb4e3;
 }
 .sample pre {
@@ -314,7 +324,11 @@
   height: 100%;
   margin: 0;
 }
+.agent-options label:not(:has(:checked)):hover {
+  background: var(--surface);
+}
 .agent-options label:has(:checked) {
+  box-shadow: 0 2px 5px #180c1a22;
   background: var(--ink);
   color: var(--paper);
 }

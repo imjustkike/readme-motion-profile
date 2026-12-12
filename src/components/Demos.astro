@@ -1,4 +1,5 @@
 ---
+import ActionLink from './ActionLink.astro'
 import { getRelativeLocaleUrl } from 'astro:i18n'
 import { messages, type Locale } from '../shared/messages'
 import { questions as chatQuestions, contactLayout } from '../shared/profile-cards'
@@ -77,7 +78,9 @@ const modes = ['light', 'dark'] as const
           ))
         }
       </div>
-      <a class="cta" href={getRelativeLocaleUrl(locale, 'docs/workflow')}>{t.workflow} →</a>
+      <ActionLink variant="compact" href={getRelativeLocaleUrl(locale, 'docs/workflow')}>
+        {t.workflow}
+      </ActionLink>
     </div>
     <div class="studies">
       {

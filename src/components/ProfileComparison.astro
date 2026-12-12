@@ -425,11 +425,21 @@ const replay = es ? 'Repetir transformación' : 'Replay transformation'
     place-items: center;
   }
   .scrubber button {
-    border: 0;
-    background: none;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--surface);
     color: var(--ink);
+    box-shadow: 0 2px var(--line);
     width: 36px;
+    min-height: 36px;
     padding: 0;
+  }
+  .scrubber button:is(:hover, :focus-visible) {
+    background: var(--accent);
+    color: #211526;
+  }
+  .scrubber button:active {
+    box-shadow: none;
   }
   .scrubber [hidden] {
     display: none;

@@ -58,6 +58,10 @@ for (const lang of ['en', 'es']) {
       const current = path.startsWith('docs/') ? 'docs/' : path
       assert.ok(mainNav.includes('href="/' + prefix + current + '" aria-current="page"'))
       assert.match(html, /aria-controls="site-menu"/)
+      const star = html.match(/<a class="action star"[^>]*>.*?<\/a>/s)?.[0]
+      assert.ok(star?.includes('href="https://github.com/imjustkike/readme-motion-profile"'))
+      assert.match(star, /Star on GitHub/)
+      assert.ok(star.includes(lang === 'es' ? 'darle una estrella' : 'give README Motion a star'))
       const footer = html.match(/<footer>[\s\S]*?<\/footer>/)[0]
       assert.ok(footer.includes('href="/' + prefix + 'docs/workflow/"'))
       assert.ok(footer.includes('download="SKILL.md"'))
@@ -112,7 +116,8 @@ for (const lang of ['en', 'es']) {
     assert.ok(html.includes('href="/' + prefix + 'demos/#orbit"'))
     assert.ok(html.includes('type="range" min="0" max="100" value="100"'))
     assert.ok(html.includes(lang === 'es' ? 'Repetir transformación' : 'Replay transformation'))
-    assert.equal(html.match(/<rect\b/g)?.length, 91)
+    const history = html.match(/<a class="history"[^>]*>.*?<\/a>/s)[0]
+    assert.equal(history.match(/<rect\b/g)?.length, 91)
     assert.match(html, /23 commits/)
     for (const mode of ['light', 'dark']) {
       for (const asset of ['brand-orbit', 'about', 'github', 'stack', 'contact', 'tools']) {

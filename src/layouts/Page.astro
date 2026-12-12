@@ -1,4 +1,5 @@
 ---
+import ActionLink from '../components/ActionLink.astro'
 import { getRelativeLocaleUrl } from 'astro:i18n'
 import { languages, locales, messages, paths, type Locale, type Route } from '../shared/messages'
 import { ids, theme_styles } from '../shared/themes'
@@ -98,9 +99,9 @@ const repo = 'https://github.com/imjustkike/readme-motion-profile'
             </select></label
           >
         </div>
-        <a class="git" href={repo} target="_blank" rel="noopener noreferrer"
-          >GitHub <span aria-hidden="true">↗</span></a
-        >
+        <ActionLink variant="star" href={repo} title={labels.starHint}>
+          Star on GitHub
+        </ActionLink>
       </div>
     </header>
     <main id="main" tabindex="-1"><slot /></main>
@@ -127,9 +128,7 @@ const repo = 'https://github.com/imjustkike/readme-motion-profile'
                   pathLength="1"></path>
               </svg></em>
           </p>
-          <a class="launch" href={url('docs/workflow')}
-            >{labels.workflow} <span aria-hidden="true">→</span></a
-          >
+          <ActionLink variant="footer" href={url('docs/workflow')}>{labels.workflow}</ActionLink>
         </div>
         <div class="foot-group">
           <strong>{labels.explore}</strong>
