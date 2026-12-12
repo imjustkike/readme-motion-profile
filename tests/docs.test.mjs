@@ -75,3 +75,34 @@ for (const lang of ['en', 'es']) {
       assert.ok(read('dist' + path + 'index.html').includes('id="' + id + '"'), path + id)
   })
 }
+
+test('standalone skill links resolve and each design reference exists in the gallery', () => {
+  const skill = read('dist/SKILL.md')
+  const sections = new Set(
+    Array.from(skill.matchAll(/^##+ (.+)$/gm), ([, h]) => h.toLowerCase().replaceAll(' ', '-')),
+  )
+  const links = Array.from(skill.matchAll(/\]\(#([\w-]+)\)/g), ([, id]) => id)
+  assert.ok(links.length > 0)
+  for (const id of links) assert.ok(sections.has(id), id)
+
+  const examples = read('dist/demos/index.html').split('<section class="profile ').slice(1)
+  for (const example of examples) {
+    const [slug] = example.split('"')
+    const name = slug.replaceAll('-', ' ')
+    assert.ok(skill.toLowerCase().includes('| ' + name + ' |'), slug)
+  }
+})
+
+test('the skill demonstrates a linked theme pair and a standalone motion-safe SVG', () => {
+  const skill = read('dist/SKILL.md')
+  const html = skill.match(/```html\n([\s\S]*?)\n```/)[1]
+  assert.match(html, /<a href="https:\/\/[^"]+">\s*<picture>/)
+  assert.match(
+    html,
+    /<source media="\(prefers-color-scheme: dark\)" srcset="([^"]+)-dark.svg">\s*<img src="\1-light.svg"[^>]+alt="[^"]+">/,
+  )
+  const svg = skill.match(/```svg\n([\s\S]*?)\n```/)[1]
+  assert.match(svg, /<svg [^>]*viewBox="0 0 \d+ \d+"/)
+  assert.match(svg, /@media\s*\(prefers-reduced-motion:\s*no-preference\)\s*\{[^}]*animation:/)
+  assert.doesNotMatch(svg, /<script|<foreignObject|<image\b|(?:href|src)=|@import|\binfinite\b/i)
+})
