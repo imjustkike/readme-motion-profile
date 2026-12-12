@@ -47,6 +47,7 @@ const source = (chart: string, mode: string) =>
         (['light', 'dark'] as const).map((mode) => (
           <>
             <img
+              loading="lazy"
               class={mode}
               width="380"
               height="254"
@@ -54,6 +55,7 @@ const source = (chart: string, mode: string) =>
               alt={t.altCommits}
             />
             <img
+              loading="lazy"
               class={mode}
               width="406"
               height="254"

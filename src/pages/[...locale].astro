@@ -2,12 +2,10 @@
 import { getRelativeLocaleUrl } from 'astro:i18n'
 import { languages, paths, type Locale, type Route } from '../shared/messages'
 import Page from '../layouts/Page.astro'
-import Demos from '../components/Demos.astro'
-import Home from '../components/Home.astro'
 import Guide from '../components/Guide.astro'
 export function getStaticPaths() {
   return languages.flatMap((locale) =>
-    ([...paths, 'demos'] as const).map((path) => ({
+    paths.slice(1).map((path) => ({
       params: { locale: getRelativeLocaleUrl(locale, path).replace(/^\/|\/$/g, '') || undefined },
       props: { locale, path },
     })),
@@ -15,19 +13,9 @@ export function getStaticPaths() {
 }
 interface Props {
   locale: Locale
-  path: Route | 'demos'
+  path: Exclude<Route, ''>
 }
 const { locale, path } = Astro.props
 ---
 
-<Page locale={locale} path={path}
-  >{
-    path === 'demos' ? (
-      <Demos locale={locale} />
-    ) : path ? (
-      <Guide locale={locale} path={path} />
-    ) : (
-      <Home locale={locale} />
-    )
-  }</Page
->
+<Page locale={locale} path={path}><Guide locale={locale} path={path} /></Page>

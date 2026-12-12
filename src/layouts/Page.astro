@@ -1,7 +1,8 @@
 ---
 import ActionLink from '../components/ActionLink.astro'
 import { getRelativeLocaleUrl } from 'astro:i18n'
-import { languages, locales, messages, paths, type Locale, type Route } from '../shared/messages'
+import { metadata, repository as repo } from '../shared/seo'
+import { languages, locales, messages, type Locale, type Route } from '../shared/messages'
 import { ids, theme_styles } from '../shared/themes'
 import '../styles/site.css'
 interface Props {
@@ -11,12 +12,11 @@ interface Props {
 const { locale, path } = Astro.props
 const labels = messages[locale]
 const url = (route: string) => getRelativeLocaleUrl(locale, route)
-const absolute = (lang: Locale) => new URL(getRelativeLocaleUrl(lang, path), Astro.site).href
-const index = path === 'demos' ? 0 : paths.indexOf(path)
-const title =
-  (path === 'demos' ? labels.demos : path ? labels.nav[index] : labels.home) + ' — README Motion'
-const description = path === 'demos' ? labels.galleryIntro : labels.descriptions[index]
-const repo = 'https://github.com/imjustkike/readme-motion-profile'
+const absolute = (lang: Locale, route = path) =>
+  new URL(getRelativeLocaleUrl(lang, route), Astro.site).href
+const { title, description, canonical, socialImage, imageAlt, json } = metadata(
+  locale, path, Astro.site!, (route) => absolute(locale, route),
+)
 ---
 
 <!doctype html>
@@ -25,17 +25,29 @@ const repo = 'https://github.com/imjustkike/readme-motion-profile'
     <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={absolute(locale)} />
+    <link rel="canonical" href={canonical} />
     {languages.map((lang) => <link rel="alternate" hreflang={lang} href={absolute(lang)} />)}
     <link rel="alternate" hreflang="x-default" href={absolute('en')} />
-    <meta property="og:url" content={absolute(locale)} /><meta
-      property="og:title"
-      content={title}
-    /><meta property="og:description" content={description} />
-    <meta property="og:type" content="website" /><meta
-      property="og:locale"
-      content={locale === 'es' ? 'es_ES' : 'en_US'}
-    />
+    <meta name="robots" content="max-image-preview:large" />
+    <meta name="author" content="Kike García" />
+    <meta property="og:site_name" content="README Motion" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={locale === 'es' ? 'es_ES' : 'en_US'} />
+    <meta property="og:locale:alternate" content={locale === 'es' ? 'en_US' : 'es_ES'} />
+    <meta property="og:image" content={socialImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={socialImage} />
+    <meta name="twitter:image:alt" content={imageAlt} />
+    <script type="application/ld+json" set:html={json} />
     <link rel="icon" href="/mark.svg" />
     <style is:inline set:html={theme_styles}></style>
     <script is:inline define:vars={{ ids }}>

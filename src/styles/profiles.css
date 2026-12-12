@@ -1,3 +1,63 @@
+.switch {
+  display: flex;
+  gap: 3px;
+  border-radius: 32px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  box-shadow: inset 0 1px 3px #100a1414;
+  width: fit-content;
+  background: var(--surface);
+  margin: 0 auto clamp(16px, 2vw, 28px);
+}
+.switch label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: 28px;
+  position: relative;
+  padding: 0 20px;
+  min-height: 38px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.switch input,
+.choices input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+.switch label:not(:has(:checked)):hover {
+  background: var(--stage);
+}
+.switch label:has(:checked) {
+  box-shadow: 0 2px 4px #100a1426;
+  background: var(--accent);
+  color: #201423;
+}
+.switch label:has(:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.studies img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+@media (max-width: 560px) {
+  .switch {
+    margin-bottom: 12px;
+  }
+  .switch label {
+    min-height: 34px;
+    font-size: 13px;
+  }
+}
 .gallery {
   max-width: 1180px;
   margin: auto;

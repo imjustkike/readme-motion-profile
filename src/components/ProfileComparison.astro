@@ -54,6 +54,7 @@ const replay = es ? 'Repetir transformación' : 'Replay transformation'
                   {themes.map((mode) => (
                     <img
                       class={mode}
+                      loading="lazy"
                       src={img(key, mode)}
                       width="240"
                       height="64"
@@ -91,7 +92,7 @@ const replay = es ? 'Repetir transformación' : 'Replay transformation'
         <a class="tech" href="https://imjustkike.com/stack/"
           >{
             themes.map((mode) => (
-              <img class={mode} src={img('tools', mode)} width="720" height="80" alt={tools} />
+              <img loading="lazy" class={mode} src={img('tools', mode)} width="720" height="80" alt={tools} />
             ))
           }</a
         >
@@ -483,7 +484,6 @@ const replay = es ? 'Repetir transformación' : 'Replay transformation'
   }
 </style>
 <script>
-  import { gsap } from 'gsap'
   const card = document.querySelector<HTMLElement>('.compare')!
   const range = card.querySelector<HTMLInputElement>('[type="range"]')!
   const radios = Array.from(card.querySelectorAll<HTMLInputElement>('[name="version"]'))
@@ -495,12 +495,14 @@ const replay = es ? 'Repetir transformación' : 'Replay transformation'
   const state = { progress: Number(radios.find((input) => input.checked)?.value ?? 100) }
   const frame = card.querySelector<HTMLElement>('.window')!
   let observer: IntersectionObserver | undefined
-  let transition: gsap.core.Timeline | undefined
+  let tick = 0
+  let bounce: Animation | undefined
   function stop() {
     observer?.disconnect()
     observer = undefined
-    transition?.kill()
-    gsap.set(frame, { clearProps: 'transform' })
+    cancelAnimationFrame(tick)
+    tick = 0
+    bounce?.cancel()
   }
   function paint() {
     const value = Math.round(state.progress)
@@ -515,39 +517,64 @@ const replay = es ? 'Repetir transformación' : 'Replay transformation'
     plain.inert = value === 100
     for (const input of radios) input.checked = Number(input.value) === value
   }
-  function move(progress: number) {
+  // Absolute timestamps keep the slider and its accessible value in sync on slow frames.
+  type Step = [end: number, progress: number, ease?: (t: number) => number]
+  const easeInOut = (power: number) => (t: number) =>
+    t < .5 ? (2*t)**power / 2 : 1 - (2-2*t)**power / 2
+  function play(steps: Step[]) {
     stop()
-    if (reduced.matches) {
-      state.progress = progress
+    const start = performance.now()
+    const initial = state.progress
+    function update(now: number) {
+      const elapsed = Math.max(0, now - start)
+      let from = initial
+      let previous = 0
+      for (const [end, target, ease] of steps) {
+        if (elapsed < end) {
+          const t = (elapsed - previous) / (end - previous)
+          state.progress = from + (target - from) * (ease ? ease(t) : t)
+          paint()
+          tick = requestAnimationFrame(update)
+          return
+        }
+        from = target
+        previous = end
+      }
+      tick = 0
+      state.progress = from
       paint()
-      return
     }
-    transition = gsap
-      .timeline()
-      .to(state, { progress, duration: 0.55, ease: 'power3.inOut', onUpdate: paint })
+    tick = requestAnimationFrame(update)
+  }
+  function move(progress: number) {
+    if (!reduced.matches) return play([[550, progress, easeInOut(4)]])
+    stop()
+    state.progress = progress
+    paint()
   }
 
   function unveil() {
-    stop()
     if (reduced.matches) return move(100)
-    transition = gsap.timeline({ defaults: { ease: 'power2.inOut' } })
-    if (state.progress > 0) transition.to(state, { progress: 0, duration: 0.38, onUpdate: paint })
-
-    // A quick glimpse, a double take, then a soft landing.
-    transition
-      .to(state, { progress: 39, duration: 0.48, ease: 'power3.out', onUpdate: paint }, '+=.24')
-      .to(state, { progress: 5, duration: 0.34, onUpdate: paint }, '+=.07')
-      .to(state, { progress: 12, duration: 0.18, ease: 'power2.out', onUpdate: paint })
-      .to(state, { progress: 9, duration: 0.14, onUpdate: paint })
-      .to(state, { progress: 100, duration: 0.77, ease: 'power3.inOut', onUpdate: paint }, '+=.19')
-      .to(frame, { scale: 1.014, y: -4, duration: 0.22, ease: 'power2.out' }, '-=.25')
-      .to(frame, {
-        scale: 1,
-        y: 0,
-        duration: 0.55,
-        ease: 'elastic.out(1,0.42)',
-        clearProps: 'transform',
-      })
+    const reset = state.progress > 0 ? 380 : 0
+    const smooth = easeInOut(3)
+    play([
+      [reset, 0, smooth],
+      [reset + 240, 0],
+      [reset + 720, 39, t => 1 - (1-t)**4],
+      [reset + 790, 39],
+      [reset + 1130, 5, smooth],
+      [reset + 1310, 12, t => 1 - (1-t)**3],
+      [reset + 1450, 9, smooth],
+      [reset + 1640, 9],
+      [reset + 2410, 100, easeInOut(4)],
+    ])
+    bounce = frame.animate([
+      {transform: 'none'},
+      {transform: 'translateY(-4px) scale(1.014)', offset: .29},
+      {transform: 'translateY(1px) scale(.997)', offset: .52},
+      {transform: 'translateY(-.5px) scale(1.001)', offset: .72},
+      {transform: 'none'},
+    ], { delay: reset + 2160, duration: 770, easing: 'ease-in-out' })
   }
 
   range.addEventListener('pointerdown', stop)
@@ -560,7 +587,10 @@ const replay = es ? 'Repetir transformación' : 'Replay transformation'
   replay.addEventListener('click', unveil)
   reduced.addEventListener('change', () => {
     replay.hidden = reduced.matches
-    if (reduced.matches && (observer || transition?.isActive())) move(100)
+    if (reduced.matches) {
+      bounce?.cancel()
+      if (observer || tick) move(100)
+    }
   })
   if (!reduced.matches && state.progress === 100 && 'IntersectionObserver' in window) {
     state.progress = 0

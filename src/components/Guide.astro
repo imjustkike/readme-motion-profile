@@ -108,6 +108,7 @@ const search = es ? 'Buscar en las guías' : 'Search the guides'
               <figcaption>{es ? 'Ejemplo · Orbit' : 'Example · Orbit'}</figcaption>
               {['light', 'dark'].map((mode) => (
                 <img
+                  loading="lazy"
                   src={'/svg/profile-' + locale + '-brand-orbit-' + mode + '.svg'}
                   width="800"
                   height="290"

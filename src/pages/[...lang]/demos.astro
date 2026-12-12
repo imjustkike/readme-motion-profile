@@ -1,0 +1,18 @@
+---
+import Page from '../../layouts/Page.astro'
+import Demos from '../../components/Demos.astro'
+import { languages, type Locale } from '../../shared/messages'
+
+export function getStaticPaths() {
+  return languages.map((locale) => ({
+    params: { lang: locale === 'en' ? undefined : locale },
+    props: { locale },
+  }))
+}
+interface Props {
+  locale: Locale
+}
+const { locale } = Astro.props
+---
+
+<Page locale={locale} path="demos"><Demos locale={locale} /></Page>

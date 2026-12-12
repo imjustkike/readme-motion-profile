@@ -8,7 +8,6 @@ import { layouts, menuAsset, sceneNames, calendarAsset } from '../shared/layouts
 import ProfileCard from './ProfileCard.astro'
 import RepositoryDetails from './RepositoryDetails.astro'
 const designs = Object.keys(layouts) as (keyof typeof layouts)[]
-import '../styles/showcase.css'
 import '../styles/profiles.css'
 interface Props {
   locale: Locale
@@ -136,7 +135,7 @@ const modes = ['light', 'dark'] as const
                     {modes.map((mode) => (
                       <img
                         class={mode}
-                        loading={design === designs[0] ? 'eager' : 'lazy'}
+                        loading={design === designs[0] && mode === 'light' ? 'eager' : 'lazy'}
                         src={art('brand-' + design, mode)}
                         width="800"
                         height="290"
@@ -206,6 +205,7 @@ const modes = ['light', 'dark'] as const
                     {modes.map((mode) => (
                       <img
                         class={mode}
+                        loading="lazy"
                         src={art(design === 'ios' ? 'ios-tools' : 'tools', mode)}
                         width={design === 'ios' ? 360 : 720}
                         height={design === 'ios' ? 200 : 80}
@@ -229,6 +229,7 @@ const modes = ['light', 'dark'] as const
                     {modes.map((mode) => (
                       <img
                         class={mode}
+                        loading="lazy"
                         data-calendar={mode}
                         data-frame={calendarAsset(design)}
                         width="832"
@@ -271,29 +272,35 @@ const modes = ['light', 'dark'] as const
 <script>
   import { previewUrl } from '../shared/layouts.mjs'
   import { activity, fetchDays, calendarFrame } from '../shared/calendar'
-  // Preserve the static snapshot when the service is unreachable.
-  fetchDays()
-    .then((days) => {
-      for (const mode of ['light', 'dark']) {
-        const { svg, title } = activity(
-          days,
-          document.documentElement.lang === 'es',
-          mode === 'dark',
-          true,
-        )
-
-        document
-          .querySelectorAll<HTMLImageElement>('[data-calendar="' + mode + '"]')
-          .forEach((img) => {
-            const framed = calendarFrame(
-              img.dataset.frame!, svg, mode === 'dark', document.documentElement.lang === 'es',
-            )
-            img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(framed)
-            img.alt = title
-          })
+  // Keep the compiled snapshot until a visible calendar approaches the viewport.
+  if ('IntersectionObserver' in window) {
+    const es = document.documentElement.lang === 'es'
+    let request: ReturnType<typeof fetchDays> | undefined
+    const frames = new Map<string, { src: string; title: string }>()
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue
+        const img = entry.target as HTMLImageElement
+        observer.unobserve(img)
+        request ??= fetchDays()
+        request.then((days) => {
+          const key = img.dataset.frame!
+          const dark = img.dataset.calendar === 'dark'
+          const id = key + '-' + dark
+          let frame = frames.get(id)
+          if (!frame) {
+            const { svg, title } = activity(days, es, dark, true)
+            const content = calendarFrame(key, svg, dark, es)
+            frame = { src: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(content), title }
+            frames.set(id, frame)
+          }
+          img.alt = frame.title
+          img.src = frame.src
+        }).catch(() => {})
       }
-    })
-    .catch(() => {})
+    }, { rootMargin: '250px 0px' })
+    document.querySelectorAll('[data-calendar]').forEach((img) => observer.observe(img))
+  }
   import { gsap } from 'gsap'
   const prompts = document.querySelector<HTMLElement>('.ai-chat .prompts')!
   const questions = Array.from(prompts.querySelectorAll('button'))

@@ -16,12 +16,19 @@ export default defineConfig({
       name: 'sitemap',
       hooks: {
         'astro:build:done': async ({ dir, pages }) => {
-          const entries = pages.map(
-            ({ pathname }) => '<url><loc>' + new URL(pathname, site).href + '</loc></url>',
-          )
+          const routes = new Set(pages.map(({ pathname }) => pathname))
+          const entries = [...routes].sort().map((pathname) => {
+            const route = pathname.replace(/^es\//, '')
+            const links = ['en', 'es', 'x-default'].map((lang) => {
+              const target = lang === 'es' ? 'es/' + route : route
+              if (!routes.has(target)) throw Error('Missing translation for ' + pathname)
+              return `<xhtml:link rel="alternate" hreflang="${lang}" href="${new URL(target, site).href}"/>`
+            })
+            return `<url><loc>${new URL(pathname, site).href}</loc>${links.join('')}</url>`
+          })
           await writeFile(
             new URL('sitemap.xml', dir),
-            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+            '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' +
               entries.join('\n') +
               '</urlset>',
           )
