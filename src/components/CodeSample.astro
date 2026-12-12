@@ -1,0 +1,62 @@
+---
+import { Code } from 'astro:components'
+import type { Sample } from '../shared/guides'
+interface Props {
+  sample: Sample
+  es: boolean
+}
+const { sample, es } = Astro.props
+---
+
+<div class:list={['sample', { 'soft-wrap': sample.lang === 'text' }]}>
+  <div class="code-bar">
+    <span aria-hidden="true"
+      >{sample.lang === 'bash' ? '>_' : sample.lang === 'text' ? '¶' : '</>'}</span
+    >
+    <b>{sample.title}</b>
+    <button
+      type="button"
+      class="copy-code"
+      hidden
+      data-ok={es ? 'Copiado' : 'Copied'}
+      data-error={es ? 'Copia manualmente' : 'Copy manually'}
+    >
+      <svg
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        aria-hidden="true"
+        ><rect x="7" y="7" width="10" height="10" rx="2"></rect><path
+          d="M12 5V4Q12 2 10 2H4Q2 2 2 4V10Q2 12 4 12H5"></path></svg
+      >
+      <span aria-live="polite">{es ? 'Copiar' : 'Copy'}</span>
+    </button>
+  </div>
+  <Code code={sample.code} lang={sample.lang} theme="github-dark" />
+</div>
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('.copy-code')) {
+    const code = button.closest('.sample')!.querySelector('code')!
+    const label = button.querySelector('span')!
+    const initial = label.textContent
+    let reset: number
+    button.hidden = false
+    button.addEventListener('click', async () => {
+      clearTimeout(reset)
+      try {
+        await navigator.clipboard.writeText(code.textContent ?? '')
+        label.textContent = button.dataset.ok!
+        button.classList.add('done')
+      } catch {
+        const selection = window.getSelection()
+        selection?.selectAllChildren(code)
+        label.textContent = button.dataset.error!
+      }
+      reset = window.setTimeout(() => {
+        label.textContent = initial
+        button.classList.remove('done')
+      }, 2300)
+    })
+  }
+</script>

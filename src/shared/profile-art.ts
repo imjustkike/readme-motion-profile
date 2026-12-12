@@ -1,4 +1,5 @@
-import { layouts } from './layouts.mjs'
+import { scenes, sceneLink } from './scenes'
+import { layouts, menuAsset } from './layouts.mjs'
 import { messages, type Locale } from './messages'
 
 const assets = import.meta.glob<string>('../artwork/*.svg', {
@@ -20,7 +21,12 @@ export const menu = {
   contact: ['Contact', 'Contacto'],
 }
 export const styles = Object.keys(layouts)
-export const components = [...styles.map((s) => 'brand-' + s), ...Object.keys(menu), 'tools']
+export const components = [
+  ...styles.map((s) => 'brand-' + s),
+  ...new Set(styles.flatMap((design) => Object.keys(menu).map((k) => menuAsset(design, k)))),
+  'tools',
+  'ios-tools',
+]
 export function artwork(locale: Locale, mode: string, key: string) {
   const dark = mode === 'dark'
   const ink = dark ? '#ffffff' : '#1b1520',
@@ -52,6 +58,41 @@ export function artwork(locale: Locale, mode: string, key: string) {
  </style>${body}</svg>`
   const arrow = (x: number, y: number, color: string) =>
     `<g transform="translate(${x} ${y})"><path class="drift" d="M0 19 19 0M1 0h18v18" stroke="${color}" stroke-width="3.5" fill="none"/></g>`
+  if (key === 'ios-tools') {
+    const apps = [
+      ['typescript', 'TypeScript'],
+      ['react', 'React Native'],
+      ['expo', 'Expo'],
+      ['firebase', 'Firebase'],
+      ['node', 'Node.js'],
+      ['javascript', 'JavaScript'],
+    ]
+    return frame(
+      360,
+      200,
+      apps.map(([, label]) => label).join(' · '),
+      apps
+        .map(
+          ([icon, label], i) =>
+            `<g transform="translate(${60 + 120 * (i % 3)} ${35 + Math.floor(i / 3) * 102})">
+       <g class="enter" style="animation-delay:${i * 85}ms"><rect x="-32" y="-32" width="64" height="64" rx="16" stroke="#dedfee" fill="#fff"/>
+       ${asset(icon, -21, -21, 42, 42)}
+       <text y="54" text-anchor="middle" font-size="15" font-weight="600">${label}</text></g></g>`,
+        )
+        .join(''),
+    )
+  }
+  const scene = Object.keys(scenes).find((name) => key.startsWith(name + '-'))
+  if (scene) {
+    const part = key.slice(scene.length + 1) as keyof typeof menu
+    const label = menu[part][locale === 'es' ? 1 : 0]
+    return frame(
+      scene === 'ios' ? 160 : 240,
+      scene === 'ios' ? 158 : 64,
+      label,
+      sceneLink(scene, label, dark, Object.keys(menu).indexOf(part)),
+    )
+  }
   if (key in menu) {
     const label = menu[key as keyof typeof menu][locale === 'es' ? 1 : 0]
     return frame(
@@ -79,6 +120,14 @@ export function artwork(locale: Locale, mode: string, key: string) {
     `<g class="enter">${asset('logo_dark', x, y, w, (w * 32) / 125).replaceAll('#171717', color)}</g>`
   const star = `<path class="swirl" d="M0-39Q5-5 39 0Q5 5 0 39Q-5 5-39 0Q-5-5 0-39Z" fill="${pink}" stroke="#201420" stroke-width="3"/>`
   const meta = `<g font-family="monospace" font-size="19" font-weight="bold"><circle class="pulse" cx="11" cy="18" r="8" fill="${pink}"/><text x="32" y="25">${role.toUpperCase()}</text><text x="792" y="25" text-anchor="end">MADRID, ES</text></g>`
+  const draw = scenes[key.slice('brand-'.length)]
+  if (draw)
+    return frame(
+      800,
+      290,
+      'Kike García · ' + role + ' · Madrid, ES',
+      draw({ role, logo, dark, es: locale === 'es' }),
+    )
   let body = ''
   switch (key) {
     case 'brand-orbit':

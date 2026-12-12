@@ -2,7 +2,7 @@
 import { getRelativeLocaleUrl } from 'astro:i18n'
 import { messages, type Locale } from '../shared/messages'
 import { menu } from '../shared/profile-art'
-import { layouts } from '../shared/layouts.mjs'
+import { layouts, menuAsset, sceneNames } from '../shared/layouts.mjs'
 import RepositoryDetails from './RepositoryDetails.astro'
 const designs = Object.keys(layouts) as (keyof typeof layouts)[]
 import '../styles/showcase.css'
@@ -12,6 +12,19 @@ interface Props {
 }
 const { locale } = Astro.props
 const t = messages[locale]
+const displayName = (design: keyof typeof layouts) =>
+  design === 'ai-chat' && locale === 'es'
+    ? 'Chat IA'
+    : design === 'minimalist' && locale === 'es'
+      ? 'Minimalista'
+      : (sceneNames[design as keyof typeof sceneNames] ?? design)
+const es = locale === 'es'
+const questions = {
+  bio: es ? '¿Cómo empezaste?' : 'How did you start?',
+  tools: es ? '¿Con qué trabajas?' : 'What do you use?',
+  activity: es ? '¿Qué actividad tienes en GitHub?' : 'How active are you on GitHub?',
+  contact: es ? '¿Dónde te encuentro?' : 'Where can I find you?',
+}
 const art = (part: string, mode: string) =>
   '/svg/profile-' + locale + '-' + part + '-' + mode + '.svg'
 const networks = [
@@ -35,7 +48,7 @@ const modes = ['light', 'dark'] as const
           designs.map((design, i) => (
             <label id={design}>
               <input type="radio" name="design" value={design} checked={i === 0} />
-              <small>0{i + 1}</small> {design}
+              <small>{String(i + 1).padStart(2, '0')}</small> {displayName(design)}
             </label>
           ))
         }
@@ -57,10 +70,24 @@ const modes = ['light', 'dark'] as const
         designs.map((design) => (
           <section class={'profile ' + design}>
             <div class="filename">
-              <>
-                <h2>{design}</h2>
-                <span>imjustkike / README.md</span>
-              </>
+              <h2>{displayName(design)}</h2>
+              <span>imjustkike / README.md</span>
+              <a
+                href={`https://github.com/imjustkike/readme-motion-profile/blob/main/examples/profiles/${design}/README.md`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t.viewOnGithub}
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path
+                    d="M4 12 12 4M4 4h8v8"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </a>
             </div>
             {layouts[design].map((part) =>
               part === 'menu' ? (
@@ -76,9 +103,10 @@ const modes = ['light', 'dark'] as const
                       {modes.map((mode) => (
                         <img
                           class={mode}
-                          src={art(key, mode)}
-                          width="240"
-                          height="64"
+                          loading="lazy"
+                          src={art(menuAsset(design, key), mode)}
+                          width={design === 'ios' ? 160 : 240}
+                          height={design === 'ios' ? 158 : 64}
                           alt={labels[locale === 'es' ? 1 : 0] + ' ↗'}
                         />
                       ))}
@@ -86,19 +114,47 @@ const modes = ['light', 'dark'] as const
                   ))}
                 </div>
               ) : part === 'brand' ? (
-                <a class="wordmark" href="https://imjustkike.com/">
-                  {modes.map((mode) => (
-                    <img
-                      class={mode}
-                      src={art('brand-' + design, mode)}
-                      width="800"
-                      height="290"
-                      alt={'Kike García · ' + t.demoRole + ' · Madrid, ES'}
-                    />
-                  ))}
-                </a>
+                <>
+                  <a class="wordmark" href="https://imjustkike.com/">
+                    {modes.map((mode) => (
+                      <img
+                        class={mode}
+                        loading={design === designs[0] ? 'eager' : 'lazy'}
+                        src={art('brand-' + design, mode)}
+                        width="800"
+                        height="290"
+                        alt={'Kike García · ' + t.demoRole + ' · Madrid, ES'}
+                      />
+                    ))}
+                  </a>
+                  {design === 'ai-chat' && (
+                    <div
+                      class="prompts"
+                      hidden
+                      role="group"
+                      aria-label={es ? 'Elige una pregunta' : 'Choose a question'}
+                    >
+                      {Object.entries(questions).map(([id, q]) => (
+                        <button type="button" aria-controls={'answer-' + id} aria-pressed="false">
+                          {q}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </>
               ) : part === 'bio' ? (
-                <div class="identity" data-command="cat about.md">
+                <div
+                  class="identity"
+                  id={design === 'ai-chat' ? 'answer-bio' : undefined}
+                  data-command="cat about.md"
+                  data-window={locale === 'es' ? 'Sobre mí.txt' : 'About.txt'}
+                >
+                  {design === 'ios' && <b class="widget-title">{es ? 'Notas' : 'Notes'}</b>}
+                  {design === 'ai-chat' && (
+                    <p class="user-message" dir="ltr">
+                      {questions.bio}
+                    </p>
+                  )}
                   <a href="https://imjustkike.com/about/">
                     <strong>{locale === 'es' ? 'Soy Kike García.' : 'I’m Kike García.'}</strong>
                     {locale === 'es' ? (
@@ -115,21 +171,41 @@ const modes = ['light', 'dark'] as const
                   </a>
                 </div>
               ) : part === 'tools' ? (
-                <div class="toolbelt" data-command="ls stack/">
+                <div
+                  class="toolbelt"
+                  id={design === 'ai-chat' ? 'answer-tools' : undefined}
+                  data-command="ls stack/"
+                  data-window={locale === 'es' ? 'Mis herramientas' : 'My tools'}
+                >
+                  {design === 'ios' && <b class="widget-title">{es ? 'Herramientas' : 'Tools'}</b>}
+                  {design === 'ai-chat' && (
+                    <p class="user-message" dir="ltr">
+                      {questions.tools}
+                    </p>
+                  )}
                   <a href="https://imjustkike.com/stack/">
                     {modes.map((mode) => (
                       <img
                         class={mode}
-                        src={art('tools', mode)}
-                        width="720"
-                        height="80"
+                        src={art(design === 'ios' ? 'ios-tools' : 'tools', mode)}
+                        width={design === 'ios' ? 360 : 720}
+                        height={design === 'ios' ? 200 : 80}
                         alt="TypeScript · React Native · Expo · Firebase · Node.js · JavaScript"
                       />
                     ))}
                   </a>
                 </div>
               ) : part === 'activity' ? (
-                <div class="calendar" data-command="git log --graph">
+                <div
+                  class="calendar"
+                  id={design === 'ai-chat' ? 'answer-activity' : undefined}
+                  data-command="git log --graph"
+                >
+                  {design === 'ai-chat' && (
+                    <p class="user-message" dir="ltr">
+                      {questions.activity}
+                    </p>
+                  )}
                   <a href="https://imjustkike.com/#github">
                     {modes.map((mode) => (
                       <img
@@ -144,7 +220,17 @@ const modes = ['light', 'dark'] as const
                   </a>
                 </div>
               ) : part === 'contact' ? (
-                <div class="connections" data-command="cat links.txt">
+                <div
+                  class="connections"
+                  id={design === 'ai-chat' ? 'answer-contact' : undefined}
+                  data-command="cat links.txt"
+                  data-window={locale === 'es' ? 'Contactos' : 'Contacts'}
+                >
+                  {design === 'ai-chat' && (
+                    <p class="user-message" dir="ltr">
+                      {questions.contact}
+                    </p>
+                  )}
                   <a href="mailto:imjustkike@gmail.com">imjustkike@gmail.com</a>
                   <div role="group" aria-label={t.network}>
                     {networks.map(([name, href]) => (
@@ -184,6 +270,28 @@ const modes = ['light', 'dark'] as const
     })
     .catch(() => {})
   import { gsap } from 'gsap'
+  const prompts = document.querySelector<HTMLElement>('.ai-chat .prompts')!
+  const questions = Array.from(prompts.querySelectorAll('button'))
+  function selectAnswer(selected: HTMLButtonElement) {
+    for (const button of questions) {
+      const answer = document.getElementById(button.getAttribute('aria-controls')!)!
+      const active = selected === button
+      button.setAttribute('aria-pressed', String(active))
+      answer.hidden = !active
+      if (active && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        answer.animate(
+          [
+            { opacity: 0.4, translate: '0 7px' },
+            { opacity: 1, translate: '0 0' },
+          ],
+          { duration: 280, easing: 'ease-out' },
+        )
+      }
+    }
+  }
+  for (const button of questions) button.addEventListener('click', () => selectAnswer(button))
+  selectAnswer(questions[0])
+  prompts.hidden = false
   const controls = document.querySelector<HTMLElement>('.controls')!
   const designInputs = controls.querySelectorAll<HTMLInputElement>('[name="design"]')
   const syncDesign = () => {

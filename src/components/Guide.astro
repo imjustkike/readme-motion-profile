@@ -1,72 +1,197 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n'
-import { messages, paths, type Locale, type Route } from '../shared/messages'
-import { guides } from '../shared/guides'
+import { messages, paths, type Locale } from '../shared/messages'
+import { guides, repo, type Chapter } from '../shared/guides'
+import CodeSample from './CodeSample.astro'
+import AssistantGuide from './AssistantGuide.astro'
+import '../styles/docs.css'
 interface Props {
   locale: Locale
-  path: Exclude<Route, ''>
+  path: Chapter
 }
 const { locale, path } = Astro.props
+const es = locale === 'es'
 const t = messages[locale]
 const index = paths.indexOf(path)
 const url = (route: string) => getRelativeLocaleUrl(locale, route)
-const next = paths[index + 1]
-const repo = 'https://github.com/imjustkike/readme-motion-profile/blob/main/'
+const steps = guides[locale][path]
+const pages = paths.slice(1) as Chapter[]
+const pageTitle = (route: Chapter | 'demos') =>
+  route === 'demos' ? t.demos : t.nav[paths.indexOf(route)]
+const sections = [
+  ...steps.map(({ id, title }) => ({ id, title })),
+  { id: 'resources', title: t.resources },
+]
+const toc = es ? 'En esta página' : 'On this page'
+const search = es ? 'Buscar en las guías' : 'Search the guides'
 ---
 
 <div class="docs">
-  <aside>
-    <p class="eyebrow">{t.docs}</p>
+  <div class="reading" aria-hidden="true"></div>
+  <aside class="chapter-list">
+    <div class="doc-label">{es ? 'Documentación' : 'Documentation'}</div>
+    <button class="open-search" hidden
+      ><svg
+        width="17"
+        height="17"
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        aria-hidden="true"><circle cx="8" cy="8" r="6"></circle><path d="m13 13 5 5"></path></svg
+      >{search}<kbd>/</kbd></button
+    >
     <nav aria-label={t.docs}>
       {
-        paths.slice(1).map((route, i) => (
-          <a aria-current={route === path ? 'page' : undefined} href={url(route)}>
-            0{i + 1} &nbsp; {t.nav[i + 1]}
+        pages.map((route, i) => (
+          <a href={url(route)} aria-current={path === route ? 'page' : undefined}>
+            <small>0{i + 1}</small>
+            {pageTitle(route)}
           </a>
         ))
       }
     </nav>
+    <a class="doc-link to-demo" href={url('demos')}>{t.tryDemo} ↗</a>
   </aside>
   <article>
-    <p class="eyebrow">README MOTION / 0{index}</p>
-    <h1>{t.nav[index]}<span>.</span></h1>
-    <p>{t.descriptions[index]}</p>
+    <div class="doc-label"><i></i>README Motion / 0{index}</div>
+    <h1>{pageTitle(path)}<span>.</span></h1>
+    <p class="lead">{t.descriptions[index]}</p>
+    <details class="compact-index">
+      <summary>{toc}</summary>{sections.map((s) => <a href={'#' + s.id}>{s.title}</a>)}
+    </details>
     {
-      guides[locale][path].map(([heading, text, example]) => (
-        <section>
-          <h2>{heading}</h2>
-          <p>{text}</p>
-          {example && (
-            <pre tabindex="0">
-              <code>{example}</code>
-            </pre>
+      steps.map((step, i) => (
+        <section id={step.id}>
+          <h2>
+            <a href={'#' + step.id}>
+              <small>{String(i + 1).padStart(2, '0')}</small>
+              {step.title}
+            </a>
+          </h2>
+          <p>{step.text}</p>
+          {step.id === 'start' && (
+            <div class="paths">
+              <a href={url('docs/workflow')}>
+                <b>{es ? 'Con mi IA' : 'With my AI'}</b>
+                <span>Codex · Claude · Cursor · Copilot · Gemini</span>
+              </a>
+              <a href="/SKILL.md" download="SKILL.md">
+                <b>{es ? 'Sin terminal' : 'Without a terminal'}</b>
+                <span>
+                  {es
+                    ? 'Descarga SKILL.md y adjúntalo al chat'
+                    : 'Download SKILL.md and attach it in chat'}
+                </span>
+              </a>
+            </div>
+          )}
+          {step.agents && <AssistantGuide es={es} />}
+          {step.samples?.map((sample) => (
+            <CodeSample sample={sample} es={es} />
+          ))}
+          {step.id === 'motion' && (
+            <figure class="doc-preview pulse">
+              <figcaption>{es ? 'Resultado' : 'Output'} · pulse.svg</figcaption>
+              <img
+                width="120"
+                height="24"
+                alt=""
+                src={
+                  'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(step.samples![0].code)
+                }
+              />
+            </figure>
+          )}
+          {step.preview && (
+            <figure class="doc-preview">
+              <figcaption>{es ? 'Ejemplo · Orbit' : 'Example · Orbit'}</figcaption>
+              {['light', 'dark'].map((mode) => (
+                <img
+                  src={'/svg/profile-' + locale + '-brand-orbit-' + mode + '.svg'}
+                  width="800"
+                  height="290"
+                  alt={'Kike García · ' + (mode === 'light' ? t.themes.light : t.themes.dark)}
+                />
+              ))}
+            </figure>
+          )}
+          {step.checklist && (
+            <ul class="checks">
+              {step.checklist.map((item) => (
+                <li>
+                  <label>
+                    <input type="checkbox" />
+                    {item}
+                  </label>
+                </li>
+              ))}
+            </ul>
+          )}
+          {step.note && <p class="note">{step.note}</p>}
+          {step.link && step.id !== 'start' && (
+            <a href={url(step.link)} class="doc-link">
+              {pageTitle(step.link)} →
+            </a>
           )}
         </section>
       ))
     }
-    <h2>{t.resources}</h2>
-    <div class="sources">
-      {
-        [
-          'skills/readme-motion-profile/SKILL.md',
-          'examples/profile.json',
-          locale === 'es' ? 'REQUIREMENTS.es.md' : 'REQUIREMENTS.md',
-          'workflows/create-profile.md',
-        ].map((file) => (
-          <a href={repo + file} target="_blank" rel="noopener noreferrer">
-            {file.split('/').at(-1)} ↗
-          </a>
-        ))
-      }
-    </div>
+    <section id="resources">
+      <h2>{t.resources}</h2>
+      <div class="sources">
+        {
+          [
+            'skills/readme-motion-profile/SKILL.md',
+            'examples/profiles/orbit/README.md',
+            es ? 'REQUIREMENTS.es.md' : 'REQUIREMENTS.md',
+            'CREDITS.md',
+          ].map((file) => <a href={repo + file}>{file.split('/').at(-1)} ↗</a>)
+        }
+      </div>
+    </section>
     <div class="pager">
-      <a href={url('demos')}>← {t.back}</a>{
-        next && (
-          <a href={url(next)}>
-            {t.next} · {t.nav[index + 1]} →
-          </a>
-        )
-      }
+      <a href={url(pages[index - 2] ?? 'demos')}>← {pageTitle(pages[index - 2] ?? 'demos')}</a>
+      <a href={url(pages[index] ?? 'demos')}>{pageTitle(pages[index] ?? 'demos')} →</a>
     </div>
   </article>
+  <aside class="section-list">
+    <div class="doc-label">{toc}</div>
+    <nav aria-label={toc}>{sections.map((s) => <a href={'#' + s.id}>{s.title}</a>)}</nav>
+  </aside>
+  <dialog aria-label={search}>
+    <div class="search-bar">
+      <input type="search" aria-label={search} placeholder={search} autofocus /><button
+        type="button"
+        aria-label={es ? 'Cerrar' : 'Close'}>Esc</button
+      >
+    </div>
+    <div class="results">
+      {
+        pages.flatMap((route) =>
+          guides[locale][route].map((step) => (
+            <a
+              href={url(route) + '#' + step.id}
+              data-keywords={[
+                step.text,
+                ...(step.samples?.map((s) => s.title + ' ' + s.code) ?? []),
+              ].join(' ')}
+            >
+              <small>{pageTitle(route)}</small>
+              {step.title}
+              {step.agents && (
+                <small>Codex · Claude Code · Cursor · GitHub Copilot · Gemini CLI</small>
+              )}
+            </a>
+          )),
+        )
+      }
+      <p hidden>
+        {es ? 'Sin resultados. Prueba con «SVG» o «GitHub».' : 'No results. Try “SVG” or “GitHub”.'}
+      </p>
+    </div>
+  </dialog>
 </div>
+<script>
+  import '../shared/docs-client'
+</script>

@@ -1,0 +1,154 @@
+---
+import { install, kickoff } from '../shared/guides'
+import CodeSample from './CodeSample.astro'
+interface Props {
+  es: boolean
+}
+const { es } = Astro.props
+const agents = [
+  [
+    'Codex',
+    'codex',
+    'https://developers.openai.com/codex/skills/',
+    es
+      ? 'Abre el proyecto en Codex y selecciona la skill por su nombre. Pide primero un plan de cambios.'
+      : 'Open the project in Codex and select the skill by name. Start by requesting a plan.',
+  ],
+  [
+    'Claude Code',
+    'claude-code',
+    'https://code.claude.com/docs/en/skills',
+    es
+      ? 'Inicia Claude Code en la raíz e invoca /readme-motion-profile. Añade tu objetivo después del comando.'
+      : 'Start Claude Code at the root and invoke /readme-motion-profile. Follow the command with your goal.',
+  ],
+  [
+    'Cursor',
+    'cursor',
+    'https://cursor.com/docs/skills',
+    es
+      ? 'Abre la carpeta del perfil en Cursor. En el chat del agente, menciona la skill y añade el README como contexto.'
+      : 'Open the profile folder in Cursor. Mention the skill in agent chat and include your README as context.',
+  ],
+  [
+    'GitHub Copilot',
+    'github-copilot',
+    'https://docs.github.com/en/copilot/concepts/customizations/agent-skills',
+    es
+      ? 'En local, abre la carpeta con Copilot en modo agente. Si trabajas con el agente remoto, incluye la skill en la rama que va a leer. Revisa el diff de su propuesta.'
+      : 'Open the folder locally in agent mode. For the cloud agent, include the skill on the branch it reads. Review the proposed diff.',
+  ],
+  [
+    'Gemini CLI',
+    'gemini-cli',
+    'https://geminicli.com/docs/cli/skills/',
+    es
+      ? 'Inicia Gemini CLI en la carpeta del perfil. Identifica la skill en el prompt y revisa los archivos que propone modificar.'
+      : 'Start Gemini CLI in your profile folder. Name the skill in the prompt and check the proposed file changes.',
+  ],
+]
+---
+
+<div class="assistants">
+  <div
+    role="group"
+    aria-label={es ? 'Asistente de IA' : 'AI assistant'}
+    class="agent-options"
+    hidden
+  >
+    {
+      agents.map(([name, agentId], i) => (
+        <label>
+          <input type="radio" name="assistant" value={agentId} checked={i === 0} />
+          {name}
+        </label>
+      ))
+    }
+  </div>
+  {
+    agents.map(([name, agentId, href, hint]) => {
+      const code = install + ' -a ' + agentId
+      const invoke =
+        agentId === 'codex'
+          ? '$readme-motion-profile'
+          : agentId === 'claude-code'
+            ? '/readme-motion-profile'
+            : 'readme-motion-profile —'
+      return (
+        <div data-agent={agentId}>
+          <h3>{name}</h3>
+          <p>{hint}</p>
+          <CodeSample
+            es={es}
+            sample={{
+              title: es ? '1 · Instalar en la terminal' : '1 · Install in terminal',
+              lang: 'bash',
+              code,
+            }}
+          />
+          <CodeSample
+            es={es}
+            sample={{ title: '2 · ' + name, lang: 'text', code: invoke + ' ' + kickoff(es) }}
+          />
+          {agentId === 'codex' && (
+            <details class="compact-install">
+              <summary>
+                {es
+                  ? 'Alternativa desde Codex con $skill-installer'
+                  : 'Alternative inside Codex with $skill-installer'}
+              </summary>
+              <CodeSample
+                es={es}
+                sample={{
+                  title: 'Codex',
+                  lang: 'text',
+                  code: '$skill-installer install https://github.com/imjustkike/readme-motion-profile/tree/main/skills/readme-motion-profile',
+                }}
+              />
+              <p>
+                {es
+                  ? 'Si tienes el instalador, puedes utilizarlo en lugar del paso 1. Reinicia Codex y envía el mensaje del paso 2.'
+                  : 'If the installer is available, use it instead of step 1. Restart Codex and send the message from step 2.'}
+              </p>
+            </details>
+          )}
+          <a class="doc-link" href={href}>
+            {es ? 'Guía oficial de' : 'Official guide ·'} {name} ↗
+          </a>
+        </div>
+      )
+    })
+  }
+  <p class="note">
+    {es ? '¿Prefieres un chat sin terminal? ' : 'Prefer a chat without a terminal? '}<a
+      download="SKILL.md"
+      href="/SKILL.md">{es ? 'Descarga SKILL.md' : 'Download SKILL.md'}</a
+    >{
+      es
+        ? ' y adjúntalo con tu README. Pídele a la IA que siga sus instrucciones.'
+        : ' and attach it alongside your README. Ask your assistant to follow the instructions.'
+    }
+  </p>
+</div>
+<script>
+  const options = document.querySelector<HTMLElement>('.agent-options')
+  if (options) {
+    const inputs = options.querySelectorAll<HTMLInputElement>('input')
+    const showAgent = () => {
+      const value = options.querySelector<HTMLInputElement>(':checked')!.value
+      document
+        .querySelectorAll<HTMLElement>('[data-agent]')
+        .forEach((panel) => (panel.hidden = panel.dataset.agent !== value))
+      try {
+        sessionStorage.setItem('motion-assistant', value)
+      } catch {}
+    }
+    try {
+      const saved = sessionStorage.getItem('motion-assistant')
+      for (const input of inputs) if (input.value === saved) input.checked = true
+    } catch {}
+    showAgent()
+    options.hidden = false
+    options.addEventListener('change', showAgent)
+  }
+</script>

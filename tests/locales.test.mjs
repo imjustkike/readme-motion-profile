@@ -10,6 +10,8 @@ const routes = [
   'demos/',
   'docs/',
   'docs/workflow/',
+  'docs/configuration/',
+  'docs/design/',
   'docs/requirements/',
   'docs/deployment/',
   'docs/troubleshooting/',
@@ -51,15 +53,23 @@ for (const lang of ['en', 'es']) {
       for (const key of ['system', 'light', 'dark', 'forest'])
         assert.ok(html.includes('<option value="' + key + '"'))
       assert.ok(html.includes(lang === 'es' ? 'Bosque' : 'Forest'))
-      assert.ok(html.includes(lang === 'es' ? 'Requisitos' : 'Requirements'))
+      assert.doesNotMatch(html.match(/<nav[\s\S]*?<\/nav>/)[0], /docs\/requirements/)
+      if (path.startsWith('docs/'))
+        assert.ok(html.includes('href="/' + prefix + 'docs/requirements/"'))
     })
   test(
     lang + ' complete profiles include navigation, stack, social links and dated repository charts',
     () => {
       const gallery = read(prefix + 'demos/index.html')
       const profiles = gallery.split('<section class="profile ').slice(1)
-      assert.equal(profiles.length, 4)
+      assert.equal(profiles.length, 12)
       for (const profile of profiles) {
+        const design = profile.split('"')[0]
+        const path = 'examples/profiles/' + design + '/README.md'
+        assert.ok(readFileSync(path, 'utf8').trim())
+        const github = 'https://github.com/imjustkike/readme-motion-profile/blob/main/' + path
+        assert.ok(profile.includes('href="' + github + '"'))
+        assert.ok(profile.includes(lang === 'es' ? 'Ver en GitHub' : 'View on GitHub'))
         assert.doesNotMatch(profile, /imjustkike.com\/work\/|class="alternate"|class="logos"/)
         for (const token of [
           'linkedin.com/in/imjustkike',
@@ -103,7 +113,20 @@ for (const lang of ['en', 'es']) {
     }
     assert.doesNotMatch(html + gallery, /<form|#studio|id="editor"/)
     for (const theme of ['light', 'dark']) {
-      for (const template of ['orbit', 'editorial', 'bento', 'terminal']) {
+      for (const template of [
+        'orbit',
+        'editorial',
+        'bento',
+        'terminal',
+        'pixel-art',
+        'kawaii',
+        'windows-xp',
+        'minimalist',
+        'cyberpunk',
+        'chinoiserie',
+        'ios',
+        'ai-chat',
+      ]) {
         const path = 'svg/profile-' + lang + '-brand-' + template + '-' + theme + '.svg'
         assert.ok(gallery.includes('src="/' + path + '"'))
         const svg = read(path)

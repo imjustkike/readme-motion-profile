@@ -1,11 +1,6 @@
 import { insights } from '../../shared/insights'
 import { orbit } from '../../shared/orbit'
-import {
-  demo,
-  render,
-  templates,
-  themes,
-} from '../../../skills/readme-motion-profile/scripts/render.mjs'
+import { demo, render, templates, themes } from '../../shared/demo-render.mjs'
 import { languages, messages, type Locale } from '../../shared/messages'
 export function getStaticPaths() {
   return languages.flatMap((locale) =>

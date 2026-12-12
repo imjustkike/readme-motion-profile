@@ -53,10 +53,8 @@ const repo = 'https://github.com/imjustkike/readme-motion-profile'
       <nav aria-label={labels.main}>
         <a href={url('demos')} aria-current={path === 'demos' ? 'page' : undefined}
           >{labels.demos}</a
-        ><a href={url('docs')} aria-current={path === 'docs' ? 'page' : undefined}>{labels.docs}</a
-        ><a
-          href={url('docs/requirements')}
-          aria-current={path === 'docs/requirements' ? 'page' : undefined}>{labels.nav[2]}</a
+        ><a href={url('docs')} aria-current={path.startsWith('docs') ? 'page' : undefined}
+          >{labels.docs}</a
         ><a class="git" href={repo} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       </nav>
       <div class="preferences">

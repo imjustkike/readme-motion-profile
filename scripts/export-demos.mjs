@@ -1,6 +1,6 @@
 // Run after astro build. Keep the GitHub examples self-contained.
 import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs'
-import { layouts } from '../src/shared/layouts.mjs'
+import { layouts, menuAsset } from '../src/shared/layouts.mjs'
 const root = 'examples/profiles'
 mkdirSync(root + '/assets', { recursive: true })
 const host = 'https://imjustkike.com/'
@@ -16,15 +16,16 @@ function tile(name, href, alt, width = '100%', align = '') {
     </picture>
   </a>`
 }
-const menu = ['About', 'GitHub', 'Stack', 'Contact'].map((name) =>
-  tile(
-    name.toLowerCase(),
-    name === 'GitHub' ? 'https://github.com/imjustkike' : name.toLowerCase() + '/',
-    name + ' ↗',
-    '23%',
-  ),
-)
-const links = menu.join('<br>\n')
+const menuFor = (design) =>
+  ['About', 'GitHub', 'Stack', 'Contact'].map((name) =>
+    tile(
+      menuAsset(design, name.toLowerCase()),
+      name === 'GitHub' ? 'https://github.com/imjustkike' : name.toLowerCase() + '/',
+      name + ' ↗',
+      design === 'ios' ? '17%' : '23%',
+    ),
+  )
+
 const tools = tile(
   'tools',
   'stack/',
@@ -40,6 +41,8 @@ const bio =
   'I started in **graphic design** in Venezuela. Now I build **web and mobile apps** in Madrid.'
 const clear = '<br clear="both">'
 for (const [design, order] of Object.entries(layouts)) {
+  const menu = menuFor(design)
+  const links = menu.join('<br>\n')
   const dir = root + '/' + design
   mkdirSync(dir, { recursive: true })
   const title = (width = '100%', align = '') =>
@@ -50,9 +53,73 @@ for (const [design, order] of Object.entries(layouts)) {
     activity,
     contact: `<p align="center">${contact}</p>`,
     bio: '## I’m Kike García.\n\n' + bio,
-    menu: links,
+    menu: menu.join('\n'),
   }
   switch (design) {
+    case 'ios':
+      parts.tools = tile(
+        'ios-tools',
+        'stack/',
+        'TypeScript · React Native · Expo · Firebase · Node.js · JavaScript',
+      )
+      parts.bio =
+        '<table><tr><td width="45%"><strong>Notes</strong><br>' +
+        bio.replaceAll('**', '') +
+        '</td><td><strong>Tools</strong><br>' +
+        parts.tools +
+        '</td></tr></table>'
+      parts.tools = ''
+      parts.menu = '<p align="center">' + parts.menu + '</p>'
+      break
+    case 'ai-chat':
+      for (const [key, question] of Object.entries({
+        bio: 'How did you start?',
+        tools: 'What do you use?',
+        activity: 'How active are you on GitHub?',
+        contact: 'Where can I find you?',
+      })) {
+        parts[key] =
+          '<p align="right"><strong>' +
+          question +
+          '</strong></p>\n\n' +
+          (key === 'bio' ? '> ' + bio : key === 'contact' ? contact : parts[key])
+      }
+      parts.menu = '<hr>\n' + parts.menu
+      break
+    case 'pixel-art':
+      parts.tools = '**01 · INVENTORY**\n\n' + tools
+      parts.bio = '**02 · PLAYER**\n\n' + bio
+      parts.activity = '**03 · PROGRESS**\n\n' + activity
+      break
+    case 'kawaii':
+      parts.bio =
+        '<p align="center"><strong>♡ Kike García ♡</strong><br>' + bio.replaceAll('**', '') + '</p>'
+      parts.menu = '<p align="center">' + parts.menu + '</p>'
+      break
+    case 'windows-xp':
+      parts.tools = '**My tools**\n\n' + tools
+      parts.bio =
+        '<table><tr><td width="55%"><strong>About.txt</strong><br>' +
+        bio.replaceAll('**', '') +
+        '</td><td><strong>Contacts</strong><br>' +
+        contact +
+        '</td></tr></table>'
+      parts.contact = ''
+      break
+    case 'minimalist':
+      parts.contact = contact.replace('<br>', ' · ')
+      parts.bio = '> ' + bio
+      break
+    case 'cyberpunk':
+      parts.activity = '`// ACTIVITY`\n\n' + activity
+      parts.bio = '**ID / KIKE GARCÍA**\n\n' + bio
+      parts.contact = '<hr>\n' + contact
+      break
+    case 'chinoiserie':
+      parts.bio = '<p align="center"><em>' + bio.replaceAll('**', '') + '</em></p>'
+      parts.menu = '<p align="center">' + parts.menu + '</p>'
+      parts.contact = '<hr>\n' + parts.contact
+      break
     case 'orbit':
       parts.menu = `<p>${title('72%', 'right')}\n${links}</p>\n\n${clear}`
       parts.brand = ''

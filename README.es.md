@@ -1,36 +1,38 @@
 # README Motion Profile
 
-[English](README.md) · [Requisitos](REQUIREMENTS.es.md) · [Créditos](CREDITS.md)
+[English](README.md) · [Skill](skills/readme-motion-profile/SKILL.md) · [Requisitos](REQUIREMENTS.es.md) · [Créditos](CREDITS.md)
 
-Crea una cabecera animada para tu perfil de GitHub con diseños Editorial, Terminal y Bento. Cada diseño incluye una versión clara y otra oscura.
+Una skill para que tu IA cree un perfil de GitHub con tu voz y tu estilo. El agente lee lo que compartes, pregunta por los detalles que faltan y diseña el texto, la composición y las animaciones a partir de tu historia.
 
-## Prueba la web con Astro
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./examples/editorial-dark.svg">
+  <img src="./examples/editorial-light.svg" width="100%" height="260" alt="Demo Editorial de Kike García, desarrollador full stack en Madrid">
+</picture>
 
-**Perfiles completos de GitHub** · [Orbit](examples/profiles/orbit/README.md) · [Editorial](examples/profiles/editorial/README.md) · [Terminal](examples/profiles/terminal/README.md) · [Bento](examples/profiles/bento/README.md)
+## Empieza en la carpeta de tu perfil
 
-Usa Node 24 y npm. En la terminal, desde la raíz del proyecto, ejecuta:
-
-```sh
-npm ci
-npm run dev
-```
-
-Entra en /es/demos/ para ver Orbit, Editorial, Terminal y Bento en los dos temas de GitHub. Sigue el [flujo para agentes](workflows/create-profile.md) para crear tu propio diseño.
-
-## Genera el README con tu agente
-
-Pega esta instrucción en tu agente desde el repositorio clonado.
-
-> Lee skills/readme-motion-profile/SKILL.md. Genera una cabecera animada con mis datos confirmados y locale es. Prepara las versiones clara y oscura. Conserva mi README actual y enséñame el resultado antes de publicar.
-
-Para hacerlo desde la terminal copia examples/profile.json a profile.json. Cambia tus datos, añade el campo "locale" con valor "es" y revisa assetBase. Usa una carpeta de salida nueva.
+Ejecuta este comando una vez y elige tu agente. Añade `-g` para usar la skill en todos tus proyectos.
 
 ```sh
-npm run profile -- profile.json mi-perfil
+npx skills add imjustkike/readme-motion-profile --skill readme-motion-profile
 ```
 
-## Verifica y publica
+Abre tu agente en la misma carpeta y prueba con este mensaje.
 
-Ejecuta `npm run verify` y luego `npm run preview`. Para alojar la web completa, despliega dist/ en la raíz del dominio configurado en astro.config.mjs. Las demos están en /svg/ y la documentación en /es/docs/.
+> Usa readme-motion-profile. Lee mi README y conserva mi humor seco. En mi tiempo libre dibujo mapas. ¿Puedes llevar esa afición al diseño? Deja fuera los proyectos de clientes. Muéstrame ambos temas antes de publicar.
 
-Inspirado en [terkelg](https://github.com/terkelg/terkelg/blob/main/readme.md). Creado por [Kike García](https://www.imjustkike.com/).
+En Codex puedes invocarla con `$readme-motion-profile` y en Claude Code con `/readme-motion-profile`. La [guía por agente](https://readmemotion.imjustkike.com/es/docs/workflow/) también cubre Cursor, GitHub Copilot y Gemini CLI.
+
+**¿Prefieres usar el chat?** Descarga [SKILL.md](skills/readme-motion-profile/SKILL.md), adjúntalo con tu README actual o una presentación breve y pide a la IA que siga sus instrucciones durante la conversación.
+
+## Explora perfiles completos
+
+[Orbit](examples/profiles/orbit/README.md) · [Editorial](examples/profiles/editorial/README.md) · [Terminal](examples/profiles/terminal/README.md) · [Bento](examples/profiles/bento/README.md) · [Pixel Art](examples/profiles/pixel-art/README.md) · [Kawaii](examples/profiles/kawaii/README.md) · [Windows XP](examples/profiles/windows-xp/README.md) · [Minimalista](examples/profiles/minimalist/README.md) · [Cyberpunk](examples/profiles/cyberpunk/README.md) · [Chinoiserie](examples/profiles/chinoiserie/README.md) · [iOS](examples/profiles/ios/README.md) · [Chat IA](examples/profiles/ai-chat/README.md)
+
+Las demos muestran composiciones distintas. Tu agente puede guardar las imágenes junto al README o crear rutas públicas en tu web. Cada SVG contiene su propia animación.
+
+## Desarrollo de la web de demos
+
+Con Node.js 24 o superior, ejecuta `npm ci` y luego `npm run dev`. Usa `npm run verify` para comprobar tipos, compilar y ejecutar las pruebas.
+
+Inspirado en [terkelg](https://github.com/terkelg/terkelg/blob/main/readme.md). Creado por [Kike García](https://www.imjustkike.com/). [MIT](LICENSE)

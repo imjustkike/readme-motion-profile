@@ -1,3 +1,4 @@
+// Internal artwork for the website gallery only.
 export const templates = ['editorial', 'terminal', 'bento']
 export const themes = ['light', 'dark']
 export const demo = {
@@ -12,19 +13,6 @@ const xml = (s) =>
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;')
-function https(value) {
-  const url = new URL(value)
-  if (
-    url.protocol !== 'https:' ||
-    url.username ||
-    url.password ||
-    url.search ||
-    url.hash ||
-    /^(localhost|127\.|0\.0\.0\.0|\[::1\])/i.test(url.hostname)
-  )
-    throw Error('Use a public HTTPS URL without credentials, query or fragment')
-  return url.href
-}
 export function normalize(input) {
   const profile = {}
   for (const [key, limit] of Object.entries({ name: 24, role: 34, location: 20 })) {
@@ -39,17 +27,6 @@ export function normalize(input) {
     profile[key] = xml(value.trim())
   }
   return profile
-}
-export function snippet(input, template, base) {
-  if (!templates.includes(template)) throw Error('Unknown template')
-  const { name, role, location } = normalize(input)
-  const root = base === './assets/' ? base : https(base).replace(/\/?$/, '/')
-  return `<a href="${https(input.website)}">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="${root}${template}-dark.svg">
-    <img src="${root}${template}-light.svg" width="100%" height="260" alt="${name} · ${role} · ${location}">
-  </picture>
-</a>`
 }
 export function render(input, template, theme) {
   if (!templates.includes(template) || !themes.includes(theme)) throw Error('Invalid variant')

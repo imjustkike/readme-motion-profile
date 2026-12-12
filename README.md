@@ -1,61 +1,38 @@
 # README Motion Profile
 
-[Español](README.es.md)
+[Español](README.es.md) · [Skill](skills/readme-motion-profile/SKILL.md) · [Requirements](REQUIREMENTS.md) · [Credits](CREDITS.md)
 
-**Your GitHub profile, in motion.** Generate a pair of animated SVG headers, preview both themes and publish from your own site or profile repository.
+An AI skill for building a GitHub profile that sounds like you. Your agent reads what you share, asks about missing details and creates the copy, layout and animated artwork around your story.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./examples/editorial-dark.svg">
   <img src="./examples/editorial-light.svg" width="100%" height="260" alt="Editorial demo featuring Kike García, full-stack developer in Madrid">
 </picture>
 
-[Requirements](REQUIREMENTS.md) · [Agent workflow](workflows/create-profile.md) · [Skill](skills/readme-motion-profile/SKILL.md) · [Credits](CREDITS.md)
+## Start in your profile folder
 
-## Explore the demos
-
-**Full GitHub profiles** · [Orbit](examples/profiles/orbit/README.md) · [Editorial](examples/profiles/editorial/README.md) · [Terminal](examples/profiles/terminal/README.md) · [Bento](examples/profiles/bento/README.md)
-
-Run the site locally and open /demos/ for Orbit, Editorial, Terminal and Bento in both GitHub themes. Use the [agent workflow](workflows/create-profile.md) to create your own artwork.
-
-## Generate a profile
-
-Use Node.js 24. Copy the example and edit all personal fields first. Choose editorial, terminal or bento. Set locale to es for Spanish artwork. Set assetBase to an HTTPS directory on your own site, or remove that field to use repository assets.
+Run this once and choose your agent. Add `-g` to make the skill available across projects.
 
 ```sh
-cp examples/profile.json profile.json
-# Edit profile.json before running the generator.
-npm run profile -- profile.json my-profile
+npx skills add imjustkike/readme-motion-profile --skill readme-motion-profile
 ```
 
-Open my-profile/README.md and both SVGs in my-profile/assets/. Each run needs a fresh output directory. Merge the fragment into your existing README after reviewing both themes. Hosted users should upload the contents of assets/ first.
+Open your agent in the same folder and try this message.
 
-## Try the demos
+> Use readme-motion-profile. Read my README and keep my dry humor. I draw maps for fun. Can you work that into the design? Leave client work out. Show me both themes before publishing.
 
-| Editorial | Terminal | Bento |
-| --- | --- | --- |
-| [Light](examples/editorial-light.svg) · [Dark](examples/editorial-dark.svg) | [Light](examples/terminal-light.svg) · [Dark](examples/terminal-dark.svg) | [Light](examples/bento-light.svg) · [Dark](examples/bento-dark.svg) |
+In Codex, call `$readme-motion-profile`. In Claude Code, use `/readme-motion-profile`. The [agent guide](https://readmemotion.imjustkike.com/docs/workflow/) also covers Cursor, GitHub Copilot and Gemini CLI.
 
-## Use an AI agent
+**Using chat only?** Download [SKILL.md](skills/readme-motion-profile/SKILL.md), attach it with your existing README or a short introduction and ask the assistant to follow the file for this conversation.
 
-Open this project in your coding agent and paste the following prompt.
+## Explore full profiles
 
-> Read skills/readme-motion-profile/SKILL.md. Build an animated GitHub profile header using my confirmed identity and public website. Prepare both GitHub themes and show me the output before publishing.
+[Orbit](examples/profiles/orbit/README.md) · [Editorial](examples/profiles/editorial/README.md) · [Terminal](examples/profiles/terminal/README.md) · [Bento](examples/profiles/bento/README.md) · [Pixel Art](examples/profiles/pixel-art/README.md) · [Kawaii](examples/profiles/kawaii/README.md) · [Windows XP](examples/profiles/windows-xp/README.md) · [Minimalist](examples/profiles/minimalist/README.md) · [Cyberpunk](examples/profiles/cyberpunk/README.md) · [Chinoiserie](examples/profiles/chinoiserie/README.md) · [iOS](examples/profiles/ios/README.md) · [AI Chat](examples/profiles/ai-chat/README.md)
 
-## Run the documentation site
+The demos illustrate different compositions. Your agent can keep images alongside your README or build public image routes on your site. The SVG contains its own animation.
 
-```sh
-npm ci
-npm run dev
-npm run verify
-npm run preview
-```
+## Develop the demo website
 
-Deploy the generated dist/ directory to the planned host `readmemotion.imjustkike.com`. It includes the docs, template switcher and twelve static SVG endpoints under /svg/. The demo HTML points to that host and will work externally once deployed. To fork the site update the canonical origin.
+With Node.js 24 or later, run `npm ci`, then `npm run dev`. Run `npm run verify` to check, build and test the site.
 
-The first release focuses on headers. Live activity feeds, a full profile editor and scheduled data updates are outside this version.
-
-## Inspiration
-
-Thanks to [terkelg](https://github.com/terkelg/terkelg/blob/main/readme.md) for the inspiration behind hosted README artwork. Built by [Kike García](https://www.imjustkike.com/).
-
-[MIT](LICENSE)
+Inspired by [terkelg](https://github.com/terkelg/terkelg/blob/main/readme.md). Built by [Kike García](https://www.imjustkike.com/). [MIT](LICENSE)
