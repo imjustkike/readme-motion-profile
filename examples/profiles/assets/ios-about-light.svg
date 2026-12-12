@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 158" role="img" fill="#1b1520" font-family="Arial, Helvetica, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 204" role="img" fill="#1b1520" font-family="Arial, Helvetica, sans-serif">
  <title>About</title>
  <style>
  @media(prefers-reduced-motion:no-preference){
@@ -13,6 +13,9 @@
  @keyframes pulse{50%{opacity:.3}}
  @keyframes draw{from{stroke-dashoffset:1100}}
  @keyframes enter{from{transform:translateY(9px);opacity:.45}}
- </style><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#fa8672"/><stop offset="1" stop-color="#e62462"/></linearGradient></defs><rect x="27" y="8" width="106" height="106" rx="26" fill="url(#sky)"/>
+ </style>
+      <rect x="0" width="800" height="204" rx="44" fill="#eaf1ff"/>
+      <g transform="translate(20 12)"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#fa8672"/><stop offset="1" stop-color="#e62462"/></linearGradient></defs><rect x="27" y="8" width="106" height="106" rx="26" fill="url(#sky)"/>
  <g transform="translate(80 61)" fill="white"><circle cy="-12" r="16"/><path d="M-31 28a31 25 0 0 1 62 0Z"/></g>
- <text x="80" y="146" font-size="25" font-weight="bold" fill="#182038" text-anchor="middle">About</text></svg>
+ <text x="80" y="146" font-size="25" font-weight="bold" fill="#182038" text-anchor="middle">About</text></g>
+      <rect x="292" y="187" width="216" height="6" rx="3" fill="#1b1520"/></svg>

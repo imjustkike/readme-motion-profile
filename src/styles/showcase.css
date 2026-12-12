@@ -133,3 +133,35 @@ blockquote {
     gap: 42px;
   }
 }
+
+@media (min-width: 601px) and (max-width: 900px) {
+  .hero .pitch {
+    text-align: center;
+    max-width: 640px;
+    margin: auto;
+  }
+  .hero .eyebrow,
+  .hero .links {
+    justify-content: center;
+  }
+  .hero .intro {
+    margin-inline: auto;
+  }
+  .hero .pitch h1 {
+    font-size: clamp(54px, 9vw, 74px);
+  }
+}
+@media (max-width: 390px) {
+  .hero .links {
+    gap: 12px;
+    font-size: 14px;
+  }
+  .hero .links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .brief li {
+    gap: 14px;
+  }
+}

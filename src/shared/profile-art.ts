@@ -27,7 +27,7 @@ export const components = [
   'tools',
   'ios-tools',
 ]
-export function artwork(locale: Locale, mode: string, key: string) {
+export function artwork(locale: Locale, mode: string, key: string): string {
   const dark = mode === 'dark'
   const ink = dark ? '#ffffff' : '#1b1520',
     bg = dark ? '#18131c' : '#ffffff',
@@ -80,6 +80,33 @@ export function artwork(locale: Locale, mode: string, key: string) {
        <text y="54" text-anchor="middle" font-size="15" font-weight="600">${label}</text></g></g>`,
         )
         .join(''),
+    )
+  }
+  if (key.startsWith('ios-') || key.startsWith('bento-')) {
+    const [design, item] = key.split('-')
+    const part = item as keyof typeof menu
+    const index = Object.keys(menu).indexOf(part)
+    const label = menu[part][Number(locale === 'es')]
+    // Slice the dock into four individually linked images, including the home indicator.
+    if (design === 'ios')
+      return frame(
+        200,
+        204,
+        label,
+        `
+      <rect x="${-index * 200}" width="800" height="204" rx="44" fill="${dark ? '#172746' : '#eaf1ff'}"/>
+      <g transform="translate(20 12)">${sceneLink('ios', label, dark, index)}</g>
+      <rect x="${292 - index * 200}" y="187" width="216" height="6" rx="3" fill="${ink}"/>`,
+      )
+    const inner = artwork(locale, mode, part).replace(
+      '<svg ',
+      '<svg x="14" y="5" width="212" height="56" ',
+    )
+    return frame(
+      240,
+      68,
+      label,
+      `<rect y="${-68 * index}" width="240" height="272" rx="18" fill="${dark ? '#2d2431' : '#fff0f8'}"/>${inner}`,
     )
   }
   const scene = Object.keys(scenes).find((name) => key.startsWith(name + '-'))

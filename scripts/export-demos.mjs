@@ -1,157 +1,149 @@
-// Run after astro build. Keep the GitHub examples self-contained.
-import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs'
-import { layouts, menuAsset } from '../src/shared/layouts.mjs'
-const root = 'examples/profiles'
-mkdirSync(root + '/assets', { recursive: true })
-const host = 'https://imjustkike.com/'
-function tile(name, href, alt, width = '100%', align = '') {
-  for (const mode of ['light', 'dark']) {
-    const file = name + '-' + mode + '.svg'
-    copyFileSync('dist/svg/profile-en-' + file, root + '/assets/' + file)
-  }
-  return `<a href="${href.startsWith('https://') ? href : host + href}">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="../assets/${name}-dark.svg">
-      <img src="../assets/${name}-light.svg" width="${width}"${align ? ' align="' + align + '"' : ''} alt="${alt}">
-    </picture>
-  </a>`
-}
-const menuFor = (design) =>
-  ['About', 'GitHub', 'Stack', 'Contact'].map((name) =>
-    tile(
-      menuAsset(design, name.toLowerCase()),
-      name === 'GitHub' ? 'https://github.com/imjustkike' : name.toLowerCase() + '/',
-      name + ' ↗',
-      design === 'ios' ? '17%' : '23%',
-    ),
-  )
+// Run after astro build. Only copy the artwork used by the profile, never HTML or CSS from the site.
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { layouts, menuAsset, calendarAsset } from '../src/shared/layouts.mjs'
 
-const tools = tile(
-  'tools',
-  'stack/',
-  'TypeScript · React Native · Expo · Firebase · Node.js · JavaScript',
-)
-const activity = tile('activity', '#github', 'GitHub activity · imjustkike')
-const contact = `<a href="mailto:imjustkike@gmail.com">imjustkike@gmail.com</a><br>
-  <a href="https://github.com/imjustkike">GitHub</a> ·
-  <a href="https://linkedin.com/in/imjustkike">LinkedIn</a> ·
-  <a href="https://x.com/imjustkike">X</a> ·
-  <a href="https://instagram.com/kike.dev">Instagram</a>`
-const bio =
-  'I started in **graphic design** in Venezuela. Now I build **web and mobile apps** in Madrid.'
-const clear = '<br clear="both">'
-for (const [design, order] of Object.entries(layouts)) {
-  const menu = menuFor(design)
-  const links = menu.join('<br>\n')
-  const dir = root + '/' + design
-  mkdirSync(dir, { recursive: true })
-  const title = (width = '100%', align = '') =>
-    tile('brand-' + design, '', 'Kike García · Full-stack developer in Madrid', width, align)
-  const parts = {
-    brand: title(),
-    tools,
-    activity,
-    contact: `<p align="center">${contact}</p>`,
-    bio: '## I’m Kike García.\n\n' + bio,
-    menu: menu.join('\n'),
+const root = 'examples/profiles'
+const site = 'https://imjustkike.com/'
+const check = process.argv.includes('--check')
+function save(path, content) {
+  if (!check) writeFileSync(path, content)
+  else if (readFileSync(path, 'utf8') !== content)
+    throw Error(path + ' is out of sync. Run npm run export:demos')
+}
+
+function profile(design, locale) {
+  const es = locale === 'es'
+  const prefix = es ? 'es-' : ''
+  const gallery = readFileSync('dist/' + (es ? 'es/' : '') + 'demos/index.html', 'utf8')
+  const revision = gallery.match(/imjustkike\/imjustkike\/tree\/([a-f0-9]{40})/)[1]
+  function tile(name, href, width = 100, align = '') {
+    const chart = ['files', 'commits'].includes(name)
+    const source = chart ? prefix : 'profile-' + locale + '-'
+    let alt
+    for (const mode of ['light', 'dark']) {
+      const file = name + '-' + mode + '.svg'
+      const path = root + '/assets/' + prefix + file
+      const svg = readFileSync('dist/svg/' + source + file, 'utf8')
+      alt = svg.match(/<title>(.*?)<\/title>/)[1]
+      save(path, svg)
+    }
+    const asset = '../assets/' + prefix + name
+    return `<a href="${href}"><picture><source media="(prefers-color-scheme: dark)" srcset="${asset}-dark.svg"><img src="${asset}-light.svg" width="${width}%"${align ? ' align="' + align + '"' : ''} alt="${alt}"></picture></a>`
+  }
+  const brand = (width, align) => tile('brand-' + design, site, width, align)
+  const bio = (width, align) => tile('bio-card-' + design, site + 'about/', width, align)
+  const tools = (width, align) => tile('tools-card-' + design, site + 'stack/', width, align)
+  const contact = (width, align) =>
+    tile('contact-card-' + design, 'mailto:imjustkike@gmail.com', width, align)
+  const menu = (width, vertical = false) =>
+    ['about', 'github', 'stack', 'contact']
+      .map((key) =>
+        tile(
+          menuAsset(design, key),
+          key === 'github' ? 'https://github.com/imjustkike' : site + key + '/',
+          width,
+        ),
+      )
+      .join(vertical ? '<br>\n' : design === 'ios' ? '' : '\n')
+  const blocks = {
+    brand: brand(),
+    bio: bio(),
+    contact: contact(),
+    tools: tools(),
+    activity: tile(calendarAsset(design), site + '#github'),
+    menu: menu(design === 'ios' ? 17.5 : 23),
+  }
+  // Floats keep each menu item individually clickable without GitHub's table borders.
+  function column(key, image, width) {
+    blocks[key] = image + '\n' + menu(width, true) + '<br clear="both">'
+    blocks.menu = ''
+  }
+  function pair(right) {
+    const first = ['bento', 'terminal'].includes(design) ? 57 : 49
+    blocks.bio = bio(first) + '\n' + right(98 - first)
+    blocks[right === tools ? 'tools' : 'contact'] = ''
   }
   switch (design) {
-    case 'ios':
-      parts.tools = tile(
-        'ios-tools',
-        'stack/',
-        'TypeScript · React Native · Expo · Firebase · Node.js · JavaScript',
-      )
-      parts.bio =
-        '<table><tr><td width="45%"><strong>Notes</strong><br>' +
-        bio.replaceAll('**', '') +
-        '</td><td><strong>Tools</strong><br>' +
-        parts.tools +
-        '</td></tr></table>'
-      parts.tools = ''
-      parts.menu = '<p align="center">' + parts.menu + '</p>'
-      break
-    case 'ai-chat':
-      for (const [key, question] of Object.entries({
-        bio: 'How did you start?',
-        tools: 'What do you use?',
-        activity: 'How active are you on GitHub?',
-        contact: 'Where can I find you?',
-      })) {
-        parts[key] =
-          '<p align="right"><strong>' +
-          question +
-          '</strong></p>\n\n' +
-          (key === 'bio' ? '> ' + bio : key === 'contact' ? contact : parts[key])
-      }
-      parts.menu = '<hr>\n' + parts.menu
-      break
-    case 'pixel-art':
-      parts.tools = '**01 · INVENTORY**\n\n' + tools
-      parts.bio = '**02 · PLAYER**\n\n' + bio
-      parts.activity = '**03 · PROGRESS**\n\n' + activity
-      break
-    case 'kawaii':
-      parts.bio =
-        '<p align="center"><strong>♡ Kike García ♡</strong><br>' + bio.replaceAll('**', '') + '</p>'
-      parts.menu = '<p align="center">' + parts.menu + '</p>'
-      break
-    case 'windows-xp':
-      parts.tools = '**My tools**\n\n' + tools
-      parts.bio =
-        '<table><tr><td width="55%"><strong>About.txt</strong><br>' +
-        bio.replaceAll('**', '') +
-        '</td><td><strong>Contacts</strong><br>' +
-        contact +
-        '</td></tr></table>'
-      parts.contact = ''
-      break
-    case 'minimalist':
-      parts.contact = contact.replace('<br>', ' · ')
-      parts.bio = '> ' + bio
-      break
-    case 'cyberpunk':
-      parts.activity = '`// ACTIVITY`\n\n' + activity
-      parts.bio = '**ID / KIKE GARCÍA**\n\n' + bio
-      parts.contact = '<hr>\n' + contact
-      break
-    case 'chinoiserie':
-      parts.bio = '<p align="center"><em>' + bio.replaceAll('**', '') + '</em></p>'
-      parts.menu = '<p align="center">' + parts.menu + '</p>'
-      parts.contact = '<hr>\n' + parts.contact
-      break
     case 'orbit':
-      parts.menu = `<p>${title('72%', 'right')}\n${links}</p>\n\n${clear}`
-      parts.brand = ''
-      break
-    case 'editorial':
-      parts.bio = '## I’m Kike García.\n\n> ' + bio
-      parts.menu = '<p align="center">' + menu.join('\n') + '</p>'
-      parts.contact = '<hr>\n' + parts.contact + '\n<hr>'
-      break
-    case 'terminal':
-      for (const [key, command] of Object.entries({
-        activity: 'git log --graph',
-        tools: 'ls stack/',
-        bio: 'cat about.md',
-        contact: 'cat links.txt',
-      })) {
-        parts[key] = '`$ ' + command + '`\n\n' + parts[key]
-      }
-      parts.menu = menu.join('\n')
+      column('brand', brand(74, 'right'), 23)
       break
     case 'bento':
-      parts.brand = `<p>${title('72%', 'left')}\n${links}</p>\n\n${clear}`
-      parts.menu = ''
-      parts.bio = `<table><tr><td width="58%"><strong>I’m Kike García.</strong><br>${bio.replaceAll('**', '')}</td><td>${contact}</td></tr></table>`
-      parts.contact = ''
+      column('brand', brand(74, 'left'), 23)
+      pair(contact)
       break
+    case 'terminal':
+    case 'cyberpunk':
+    case 'kawaii':
+      pair(contact)
+      break
+    case 'ios':
+      pair(tools)
+      break
+    case 'editorial':
+      column('bio', bio(74, 'left'), 23)
+      break
+    case 'pixel-art':
+      column('bio', bio(66, 'left'), 31)
+      break
+    case 'chinoiserie':
+      column('contact', contact(66, 'right'), 31)
+      break
+    case 'windows-xp': {
+      const links = menu(23, true).split('<br>\n')
+      blocks.menu =
+        tools(74, 'right') +
+        '\n' +
+        links.slice(0, 2).join('<br>\n') +
+        '<br clear="both">\n' +
+        bio(74, 'right') +
+        '\n' +
+        links.slice(2).join('<br>\n') +
+        '<br clear="both">'
+      blocks.tools = blocks.bio = ''
+      break
+    }
   }
-  writeFileSync(
-    dir + '/README.md',
-    order
-      .map((key) => parts[key])
-      .filter(Boolean)
-      .join('\n\n') + '\n',
-  )
+  const lines = layouts[design]
+    .filter((k) => blocks[k])
+    .map((k) => {
+      const row = '<p align="center">\n' + blocks[k] + '\n</p>'
+      if (design !== 'ai-chat' || ['brand', 'menu'].includes(k)) return row
+      const question = gallery
+        .match(new RegExp('aria-controls="answer-' + k + '"[^>]*>([^<]+)<'))[1]
+        .trim()
+      return (
+        '<details' +
+        (k === 'bio' ? ' open' : '') +
+        '>\n<summary>' +
+        question +
+        '</summary>\n\n' +
+        row +
+        '\n\n</details>'
+      )
+    })
+  const repo = 'https://github.com/imjustkike/imjustkike/tree/' + revision
+  lines.push(`<details>
+<summary>${es ? 'Detalles del repositorio' : 'Repository details'} · imjustkike/imjustkike</summary>
+
+<p align="center">
+${tile('commits', repo, 47)}
+${tile('files', repo, 50)}
+</p>
+
+[imjustkike/imjustkike ↗](${repo}) · ${es ? 'Datos del 12 dic 2026' : 'Snapshot · Dec 12, 2026'}
+
+</details>`)
+  lines.push(`<details>
+<summary>${es ? 'Contacto y redes' : 'Contact and social links'}</summary>
+
+[imjustkike@gmail.com](mailto:imjustkike@gmail.com) · [${es ? 'Portafolio' : 'Portfolio'}](${site}) · [GitHub](https://github.com/imjustkike) · [LinkedIn](https://linkedin.com/in/imjustkike) · [X](https://x.com/imjustkike) · [Instagram](https://instagram.com/kike.dev)
+
+</details>`)
+  return lines.join('\n\n') + '\n'
+}
+for (const design of Object.keys(layouts)) {
+  const dir = root + '/' + design
+  if (!check) mkdirSync(dir, { recursive: true })
+  for (const locale of ['en', 'es'])
+    save(dir + (locale === 'es' ? '/README.es.md' : '/README.md'), profile(design, locale))
 }

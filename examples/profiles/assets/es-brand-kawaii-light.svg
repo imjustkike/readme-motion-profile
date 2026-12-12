@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 290" role="img" fill="#1b1520" font-family="Arial, Helvetica, sans-serif">
+ <title>Kike García · Desarrollador full stack · Madrid, ES</title>
+ <style>
+ @media(prefers-reduced-motion:no-preference){
+ .swirl{animation:swirl 14s linear infinite}
+ .drift{animation:drift 4s ease-in-out infinite}
+ .pulse{animation:pulse 2.4s ease-in-out infinite}
+ .draw{animation:draw 1.5s cubic-bezier(.16,1,.3,1) backwards;stroke-dasharray:1100}
+ .enter{animation:enter .72s cubic-bezier(.16,1,.3,1) backwards}
+ }
+ @keyframes swirl{to{transform:rotate(360deg)}}
+ @keyframes drift{50%{transform:translate(5px,-5px)}}
+ @keyframes pulse{50%{opacity:.3}}
+ @keyframes draw{from{stroke-dashoffset:1100}}
+ @keyframes enter{from{transform:translateY(9px);opacity:.45}}
+ </style><style>@media(prefers-reduced-motion:no-preference){.bunny{animation:bob 3s ease-in-out infinite}.eyes{transform-origin:620px 151px;animation:blink 4s infinite}.heart{animation:bob 2s ease-in-out infinite alternate-reverse}}@keyframes bob{50%{transform:translateY(-10px) rotate(1deg)}}@keyframes blink{0%,90%,96%,100%{transform:none}93%{transform:scaleY(.08)}}</style>
+ <rect width="800" height="290" rx="45" fill="#ffe0ed"/>
+ <rect x="13" y="13" width="774" height="264" rx="36" stroke="#f591bb" stroke-width="3" stroke-dasharray="7 7" fill="none"/>
+ <path fill="#fffafa" d="M65 220Q22 200 51 142Q23 77 94 77Q116 26 177 59Q230 16 284 59Q342 26 374 72Q464 67 448 139Q481 223 392 226L81 232Z"/>
+ <g class="enter"><svg x="86" y="88" width="316" height="80.896" viewBox="0 0 125 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M8.84511 0H19.8497L16.6499 11.5005L27.6101 0H41.0159L26.0127 14.6295L32.8807 32H21.1661L17.2218 21.7167L12.6119 26.1971L11.0046 32H0L8.84511 0Z" fill="#532748"/>
+<path d="M39.9903 20.6625L35.553 21.8077L38.0478 12.799L42.4851 11.6586L45.7096 0H56.3888L53.963 8.77868L58.43 7.63342L55.9401 16.6852L51.4683 17.8305L47.5634 32H36.8842L39.9903 20.6625Z M39.9903 20.6625L51.4683 17.8305L53.963 8.77868L42.4851 11.6586L39.9903 20.6625Z" fill-rule="evenodd" fill="#532748"/>
+<path d="M63.1384 0H74.1431L70.9482 11.5005L81.9035 0H95.3092L80.306 14.6295L87.1741 32H75.4644L71.5201 21.7167L66.9102 26.1971L65.3127 32H54.2933L63.1384 0Z" fill="#532748"/>
+<path d="M96.9166 0H125.02L122.555 8.77868H105.298L104.401 12.0228H120.489L118.374 19.752H102.281L101.295 23.2261H118.793L116.392 32H88.0764L96.9166 0Z" fill="#532748"/>
+</svg>
+</g>
+ <text x="243" y="201" text-anchor="middle" fill="#532748" font-weight="bold" font-size="22">Desarrollador full stack</text>
+ <ellipse cx="620" cy="243" rx="107" ry="13" fill="#e484b1" opacity=".54"/>
+ <g class="bunny"><path fill="#fffaf4" stroke="#532748" stroke-width="6" d="M548 106C463 7 584 5 594 86Q620 79 644 86C669 1 773 18 691 108C782 221 612 259 537 208Q490 164 548 106Z"/>
+ <path d="M565 83l-15-28m121 27 16-28" stroke="#ffaccd" stroke-width="15" stroke-linecap="round"/>
+ <g class="eyes" fill="#532748"><ellipse cx="575" cy="151" rx="11" ry="15"/><circle cx="572" cy="146" r="4" fill="white"/><ellipse cx="665" cy="151" rx="11" ry="15"/><circle cx="662" cy="146" r="4" fill="white"/></g>
+ <path d="M606 162q6 14 14 0q8 14 14 0" fill="none" stroke="#532748" stroke-width="4" stroke-linecap="round"/>
+ <g fill="#ff9bb5"><ellipse cx="554" cy="174" rx="16" ry="9"/><ellipse cx="686" cy="174" rx="16" ry="9"/></g></g>
+ <g transform="translate(479 68)"><path class="heart" d="M0 17C-47-10-12-29 0-12C12-29 47-10 0 17" fill="#ff679c" stroke="#fff" stroke-width="4"/></g><g transform="translate(740 98)"><path class="heart" d="M0 17C-47-10-12-29 0-12C12-29 47-10 0 17" fill="#ff679c" stroke="#fff" stroke-width="4"/></g><g transform="translate(490 212)"><path class="heart" d="M0 17C-47-10-12-29 0-12C12-29 47-10 0 17" fill="#ff679c" stroke="#fff" stroke-width="4"/></g></svg>

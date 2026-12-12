@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 388" width="1080" height="388" role="img" aria-label="README Motion">
+  <title>README Motion</title>
+  <defs>
+    <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="11" cy="11" r="1.25" fill="#19131f" opacity=".16"/>
+    </pattern>
+    <linearGradient id="fade">
+      <stop offset=".36" stop-color="#fff5fb"/>
+      <stop offset=".82" stop-color="#fff5fb" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="frame"><rect width="1080" height="388" rx="26"/></clipPath>
+    <path id="trail" d="M-20 369C340 265 503 430 733 271S1120 111 1031 219Q1000 255 946 276"/>
+    <path id="spark" d="M0-26Q2-2 23 0Q2 2 0 26Q-2 2-23 0Q-2-2 0-26"/>
+    <path id="e" d="M0 0H82V23H27V41H76V63H27V82H83V105H0Z"/>
+    <path id="o" fill-rule="evenodd" d="M46 0C107 0 104 90 45 90C-16 90-14 0 46 0ZM46 22C20 22 20 68 45 68C70 68 71 22 46 22Z"/>
+  </defs>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .sweep { animation: sweep 5s cubic-bezier(.45,0,.2,1) infinite }
+      .mark { animation: drift 5s ease-in-out infinite }
+      .star { animation: glint 5s ease-in-out infinite; transform-box: fill-box; transform-origin: center }
+    }
+    @keyframes sweep { 0% { stroke-dashoffset: 170 } 72%,100% { stroke-dashoffset: -1340 } }
+    @keyframes drift { 50% { transform: translateY(-9px) } }
+    @keyframes glint { 35%,75% { transform: scale(1) } 55% { transform: scale(1.34) rotate(90deg) } }
+  </style>
+  <g clip-path="url(#frame)">
+    <rect width="1080" height="388" fill="#fff5fb"/>
+    <rect width="1080" height="388" fill="url(#grid)"/>
+    <rect width="1080" height="388" fill="url(#fade)"/>
+    <g fill="none" stroke="#b4116b">
+      <circle cx="854" cy="194" r="151" fill="#f8deee" stroke="none"/>
+      <circle cx="854" cy="194" r="171" stroke-dasharray="1 9" stroke-width="5"/>
+      <ellipse cx="854" cy="194" rx="244" ry="81" transform="rotate(-32 854 194)" opacity=".6" stroke-width="2"/>
+    </g>
+    <!-- Custom lettering keeps the wordmark independent of installed fonts. -->
+    <g fill="#19131f" transform="translate(55 66)" fill-rule="evenodd">
+      <path d="M0 0H49Q91 0 91 36Q91 59 70 68L96 105H63L42 73H28V105H0ZM28 23V51H47Q63 51 63 37T47 23Z"/>
+      <use href="#e" x="101"/>
+      <path transform="translate(188)" d="M0 105L40 0H74L114 105H84L78 86H35L29 105ZM42 64H71L57 23Z"/>
+      <path transform="translate(308)" d="M0 0H42C119 0 118 105 42 105H0ZM28 24V81H41C80 81 80 24 41 24Z"/>
+      <path transform="translate(414)" d="M0 105V0H34L57 41L80 0H114V105H87V40L58 87H56L27 40V105Z"/>
+      <use href="#e" x="540"/>
+    </g>
+    <g fill="#b4116b" transform="translate(75 192) skewX(-14) scale(1.1 1)">
+      <path d="M0 110V5H34L57 46L80 5H114V110H87V45L58 92H56L27 45V110Z"/>
+      <use href="#o" x="121" y="22"/>
+      <path d="M225 5H252V24H274V46H252V79Q252 92 272 87V108Q225 122 225 83V46H214V24H225Z"/>
+      <path d="M282 24H309V110H282Z"/><circle cx="295.5" cy="4" r="13"/>
+      <use href="#o" x="316" y="22"/>
+      <path d="M414 24H441V36C455 15 496 16 496 55V110H469V63C469 37 441 43 441 64V110H414Z"/>
+    </g>
+    <g class="mark">
+      <g transform="translate(854 194) rotate(-10)">
+        <rect x="-104" y="-104" width="208" height="208" rx="51" fill="#ff80cb"/>
+        <path d="M-80 49L-36-49H-4L-48 49ZM-31 49L13-49H45L1 49ZM18 49L62-49H90L46 49Z" fill="#1b1520"/>
+      </g>
+    </g>
+    <g fill="none" stroke-linecap="round">
+      <use href="#trail" stroke="#fff5fb" stroke-width="12"/>
+      <use href="#trail" stroke="#b4116b" stroke-width="4"/>
+      <use href="#trail" class="sweep" stroke="#19131f" stroke-width="6" stroke-dasharray="135 1600"/>
+    </g>
+    <g fill="#19131f">
+      <g transform="translate(719 83)"><use href="#spark" class="star"/></g>
+      <use href="#spark" transform="translate(984 301) scale(.8)"/>
+      <use href="#spark" transform="translate(1018 283) scale(.32)"/>
+    </g>
+  </g>
+</svg>

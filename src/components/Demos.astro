@@ -1,8 +1,10 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n'
 import { messages, type Locale } from '../shared/messages'
+import { questions as chatQuestions, contactLayout } from '../shared/profile-cards'
 import { menu } from '../shared/profile-art'
-import { layouts, menuAsset, sceneNames } from '../shared/layouts.mjs'
+import { layouts, menuAsset, sceneNames, calendarAsset } from '../shared/layouts.mjs'
+import ProfileCard from './ProfileCard.astro'
 import RepositoryDetails from './RepositoryDetails.astro'
 const designs = Object.keys(layouts) as (keyof typeof layouts)[]
 import '../styles/showcase.css'
@@ -19,12 +21,9 @@ const displayName = (design: keyof typeof layouts) =>
       ? 'Minimalista'
       : (sceneNames[design as keyof typeof sceneNames] ?? design)
 const es = locale === 'es'
-const questions = {
-  bio: es ? '¿Cómo empezaste?' : 'How did you start?',
-  tools: es ? '¿Con qué trabajas?' : 'What do you use?',
-  activity: es ? '¿Qué actividad tienes en GitHub?' : 'How active are you on GitHub?',
-  contact: es ? '¿Dónde te encuentro?' : 'Where can I find you?',
-}
+const questions = Object.fromEntries(
+  Object.entries(chatQuestions).map(([id, labels]) => [id, labels[Number(es)]]),
+)
 const art = (part: string, mode: string) =>
   '/svg/profile-' + locale + '-' + part + '-' + mode + '.svg'
 const networks = [
@@ -43,6 +42,21 @@ const modes = ['light', 'dark'] as const
   <p class="intro">{t.galleryIntro}</p>
   <div class="exhibit">
     <div class="controls">
+      <div class="mobile-design" hidden>
+        <button type="button" aria-label={es ? 'Diseño anterior' : 'Previous design'}>←</button>
+        <label>
+          <select aria-label={es ? 'Diseño del perfil' : 'Profile design'}>
+            {
+              designs.map((design, i) => (
+                <option value={design}>
+                  {String(i + 1).padStart(2, '0')} · {displayName(design)}
+                </option>
+              ))
+            }
+          </select>
+        </label>
+        <button type="button" aria-label={es ? 'Diseño siguiente' : 'Next design'}>→</button>
+      </div>
       <div class="choices" role="group" aria-label={t.demos}>
         {
           designs.map((design, i) => (
@@ -73,7 +87,7 @@ const modes = ['light', 'dark'] as const
               <h2>{displayName(design)}</h2>
               <span>imjustkike / README.md</span>
               <a
-                href={`https://github.com/imjustkike/readme-motion-profile/blob/main/examples/profiles/${design}/README.md`}
+                href={`https://github.com/imjustkike/readme-motion-profile/blob/main/examples/profiles/${design}/README${es ? '.es' : ''}.md`}
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -105,8 +119,8 @@ const modes = ['light', 'dark'] as const
                           class={mode}
                           loading="lazy"
                           src={art(menuAsset(design, key), mode)}
-                          width={design === 'ios' ? 160 : 240}
-                          height={design === 'ios' ? 158 : 64}
+                          width={design === 'ios' ? 200 : 240}
+                          height={design === 'ios' ? 204 : design === 'bento' ? 68 : 64}
                           alt={labels[locale === 'es' ? 1 : 0] + ' ↗'}
                         />
                       ))}
@@ -149,6 +163,7 @@ const modes = ['light', 'dark'] as const
                   data-command="cat about.md"
                   data-window={locale === 'es' ? 'Sobre mí.txt' : 'About.txt'}
                 >
+                  <ProfileCard {design} {locale} part="bio" />
                   {design === 'ios' && <b class="widget-title">{es ? 'Notas' : 'Notes'}</b>}
                   {design === 'ai-chat' && (
                     <p class="user-message" dir="ltr">
@@ -177,6 +192,7 @@ const modes = ['light', 'dark'] as const
                   data-command="ls stack/"
                   data-window={locale === 'es' ? 'Mis herramientas' : 'My tools'}
                 >
+                  <ProfileCard {design} {locale} part="tools" />
                   {design === 'ios' && <b class="widget-title">{es ? 'Herramientas' : 'Tools'}</b>}
                   {design === 'ai-chat' && (
                     <p class="user-message" dir="ltr">
@@ -211,9 +227,10 @@ const modes = ['light', 'dark'] as const
                       <img
                         class={mode}
                         data-calendar={mode}
+                        data-frame={calendarAsset(design)}
                         width="832"
                         height="218"
-                        src={art('activity', mode)}
+                        src={art(calendarAsset(design), mode)}
                         alt={t.stats + ' · imjustkike'}
                       />
                     ))}
@@ -226,6 +243,7 @@ const modes = ['light', 'dark'] as const
                   data-command="cat links.txt"
                   data-window={locale === 'es' ? 'Contactos' : 'Contacts'}
                 >
+                  <ProfileCard {design} {locale} part="contact" />
                   {design === 'ai-chat' && (
                     <p class="user-message" dir="ltr">
                       {questions.contact}
@@ -233,8 +251,8 @@ const modes = ['light', 'dark'] as const
                   )}
                   <a href="mailto:imjustkike@gmail.com">imjustkike@gmail.com</a>
                   <div role="group" aria-label={t.network}>
-                    {networks.map(([name, href]) => (
-                      <a href={href}>{name} ↗</a>
+                    {networks.map(([name, href], i) => (
+                      <a style={contactLayout(design).links[i].style} href={href}>{name} ↗</a>
                     ))}
                   </div>
                 </div>
@@ -248,7 +266,8 @@ const modes = ['light', 'dark'] as const
   </div>
 </section>
 <script>
-  import { activity, fetchDays } from '../shared/calendar'
+  import { previewUrl } from '../shared/layouts.mjs'
+  import { activity, fetchDays, calendarFrame } from '../shared/calendar'
   // Preserve the static snapshot when the service is unreachable.
   fetchDays()
     .then((days) => {
@@ -259,11 +278,14 @@ const modes = ['light', 'dark'] as const
           mode === 'dark',
           true,
         )
-        const src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)
+
         document
           .querySelectorAll<HTMLImageElement>('[data-calendar="' + mode + '"]')
           .forEach((img) => {
-            img.src = src
+            const framed = calendarFrame(
+              img.dataset.frame!, svg, mode === 'dark', document.documentElement.lang === 'es',
+            )
+            img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(framed)
             img.alt = title
           })
       }
@@ -293,16 +315,42 @@ const modes = ['light', 'dark'] as const
   selectAnswer(questions[0])
   prompts.hidden = false
   const controls = document.querySelector<HTMLElement>('.controls')!
-  const designInputs = controls.querySelectorAll<HTMLInputElement>('[name="design"]')
-  const syncDesign = () => {
-    const active = Array.from(designInputs).find((input) => '#' + input.value === location.hash)
-    if (active) active.checked = true
+  const designInputs = Array.from(controls.querySelectorAll<HTMLInputElement>('[name="design"]'))
+  const mobile = controls.querySelector<HTMLElement>('.mobile-design')!
+  const picker = mobile.querySelector('select')!
+  const darkMode = controls.querySelector<HTMLInputElement>('[name="mode"][value="dark"]')!
+  const languages = document.querySelectorAll<HTMLAnchorElement>('.languages a')
+
+  function syncDesign() {
+    const active =
+      designInputs.find((input) => '#' + input.value === location.hash) ??
+      designInputs.find((input) => input.checked)!
+    active.checked = true
+    picker.value = active.value
+    for (const link of languages)
+      link.href = previewUrl(link.href, active.value, darkMode.checked)
+    const list = active.closest<HTMLElement>('.choices')!
+    if (list.scrollHeight > list.clientHeight)
+      list.scrollTop = active.parentElement!.offsetTop - list.clientHeight / 2
   }
+  if (new URLSearchParams(location.search).get('mode') === 'dark') darkMode.checked = true
+  mobile.hidden = false
   syncDesign()
   window.addEventListener('hashchange', syncDesign)
+  matchMedia('(max-width: 610px)').addEventListener('change', syncDesign)
+  mobile.querySelectorAll('button').forEach((button, i) =>
+    button.addEventListener('click', () => {
+      const size = designInputs.length
+      picker.selectedIndex = (picker.selectedIndex + (i ? 1 : -1) + size) % size
+      picker.dispatchEvent(new Event('change', { bubbles: true }))
+    }),
+  )
   controls.addEventListener('change', (event) => {
-    const input = event.target as HTMLInputElement
-    if (input.name === 'design') history.replaceState(null, '', '#' + input.value)
+    const input = event.target as HTMLInputElement | HTMLSelectElement
+    if (input !== picker && input.name !== 'design' && input.name !== 'mode') return
+    const design = input.name === 'mode' ? picker.value : input.value
+    history.replaceState(history.state, '', previewUrl(location.href, design, darkMode.checked))
+    syncDesign()
   })
   gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
     function enter() {

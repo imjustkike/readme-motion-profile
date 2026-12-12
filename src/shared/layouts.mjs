@@ -23,4 +23,16 @@ export const sceneNames = {
   ios: 'iOS',
   'ai-chat': 'AI Chat',
 }
-export const menuAsset = (design, key) => (design in sceneNames ? design + '-' + key : key)
+export const menuAsset = (design, key) =>
+  design in sceneNames || design === 'bento' ? design + '-' + key : key
+
+export function previewUrl(href, design, dark) {
+  const url = new URL(href)
+  url.hash = design
+  if (dark) url.searchParams.set('mode', 'dark')
+  else url.searchParams.delete('mode')
+  return url.href
+}
+
+export const calendarAsset = (design) =>
+  ['ios', 'bento', 'terminal', 'ai-chat'].includes(design) ? 'activity-' + design : 'activity'

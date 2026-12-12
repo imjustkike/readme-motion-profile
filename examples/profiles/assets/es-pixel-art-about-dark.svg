@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 64" role="img" fill="#ffffff" font-family="Arial, Helvetica, sans-serif">
+ <title>Sobre mí</title>
+ <style>
+ @media(prefers-reduced-motion:no-preference){
+ .swirl{animation:swirl 14s linear infinite}
+ .drift{animation:drift 4s ease-in-out infinite}
+ .pulse{animation:pulse 2.4s ease-in-out infinite}
+ .draw{animation:draw 1.5s cubic-bezier(.16,1,.3,1) backwards;stroke-dasharray:1100}
+ .enter{animation:enter .72s cubic-bezier(.16,1,.3,1) backwards}
+ }
+ @keyframes swirl{to{transform:rotate(360deg)}}
+ @keyframes drift{50%{transform:translate(5px,-5px)}}
+ @keyframes pulse{50%{opacity:.3}}
+ @keyframes draw{from{stroke-dashoffset:1100}}
+ @keyframes enter{from{transform:translateY(9px);opacity:.45}}
+ </style><path fill="#34204c" d="M0 0h240v64H0Z"/><path fill="#65e197" d="M0 60H240V64H0Z"/><path class="pulse" fill="#ffce39" d="M14 15h8v6h8v6h8v8h-8v6h-8v6h-8Z"/><text x="52" y="42" fill="#fff5ce" font-family="monospace" font-size="31" font-weight="bold">Sobre mí</text></svg>

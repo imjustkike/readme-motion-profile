@@ -53,7 +53,15 @@ for (const lang of ['en', 'es']) {
       for (const key of ['system', 'light', 'dark', 'forest'])
         assert.ok(html.includes('<option value="' + key + '"'))
       assert.ok(html.includes(lang === 'es' ? 'Bosque' : 'Forest'))
-      assert.doesNotMatch(html.match(/<nav[\s\S]*?<\/nav>/)[0], /docs\/requirements/)
+      const mainNav = html.match(/<nav[\s\S]*?<\/nav>/)[0]
+      assert.doesNotMatch(mainNav, /docs\/requirements/)
+      const current = path.startsWith('docs/') ? 'docs/' : path
+      assert.ok(mainNav.includes('href="/' + prefix + current + '" aria-current="page"'))
+      assert.match(html, /aria-controls="site-menu"/)
+      const footer = html.match(/<footer>[\s\S]*?<\/footer>/)[0]
+      assert.ok(footer.includes('href="/' + prefix + 'docs/workflow/"'))
+      assert.ok(footer.includes('download="SKILL.md"'))
+      assert.ok(footer.includes('href="#top"'))
       if (path.startsWith('docs/'))
         assert.ok(html.includes('href="/' + prefix + 'docs/requirements/"'))
     })
@@ -65,7 +73,7 @@ for (const lang of ['en', 'es']) {
       assert.equal(profiles.length, 12)
       for (const profile of profiles) {
         const design = profile.split('"')[0]
-        const path = 'examples/profiles/' + design + '/README.md'
+        const path = 'examples/profiles/' + design + (prefix ? '/README.es.md' : '/README.md')
         assert.ok(readFileSync(path, 'utf8').trim())
         const github = 'https://github.com/imjustkike/readme-motion-profile/blob/main/' + path
         assert.ok(profile.includes('href="' + github + '"'))
@@ -188,4 +196,42 @@ test('theme picker updates the page, persists choices and restores system mode',
     assert.equal(root.dataset.theme, expected)
     assert.equal(storage.get('readme_motion_theme'), expected)
   }
+})
+
+test('mobile menu opens and closes with Escape, outside click or layout change', () => {
+  const script = [...read('index.html').matchAll(/<script[^>]*>(.*?)<\/script>/gs)].find(
+    ([, content]) => content.includes('.menu-toggle'),
+  )[1]
+  const events = {}
+  let expanded = 'false',
+    focused = false
+  const listen = (name, callback) => (events[name] = callback)
+  const button = {
+    hidden: true,
+    addEventListener: listen,
+    getAttribute: () => expanded,
+    setAttribute: (_, value) => (expanded = value),
+    focus: () => (focused = true),
+  }
+  const header = { contains: (el) => el === button, addEventListener: listen }
+  runInNewContext(script, {
+    document: {
+      querySelector: (q) => (q === '.menu-toggle' ? button : header),
+      addEventListener: (_, fn) => (events.outside = fn),
+    },
+    matchMedia: () => ({ addEventListener: listen }),
+  })
+  assert.equal(button.hidden, false)
+  events.click()
+  events.outside({ target: button })
+  assert.equal(expanded, 'true')
+  events.keydown({ key: 'Escape' })
+  assert.ok(focused)
+  assert.equal(expanded, 'false')
+  events.click()
+  events.outside({ target: null })
+  assert.equal(expanded, 'false')
+  events.click()
+  events.change()
+  assert.equal(expanded, 'false')
 })

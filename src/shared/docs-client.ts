@@ -1,8 +1,12 @@
 const root = document.querySelector<HTMLElement>('.docs')!
 const currentPage = root.querySelector<HTMLElement>('.chapter-list [aria-current]')!
 const chapterNav = currentPage.parentElement!
-if (chapterNav.scrollWidth > chapterNav.clientWidth)
-  chapterNav.scrollLeft = currentPage.offsetLeft - 30
+const revealChapter = () => {
+  if (chapterNav.scrollWidth > chapterNav.clientWidth)
+    chapterNav.scrollLeft =
+      currentPage.offsetLeft - (chapterNav.clientWidth - currentPage.offsetWidth) / 2
+}
+new ResizeObserver(revealChapter).observe(chapterNav)
 const openSearch = root.querySelector<HTMLButtonElement>('.open-search')!
 const dialog = root.querySelector('dialog')!
 const search = dialog.querySelector('input')!

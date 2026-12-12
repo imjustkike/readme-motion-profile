@@ -46,55 +46,131 @@ const repo = 'https://github.com/imjustkike/readme-motion-profile'
   </head>
   <body>
     <a class="skip" href="#main">{labels.skip}</a>
-    <header>
+    <header id="top" tabindex="-1">
       <a class="brand" href={url('')}
         ><img src="/mark.svg" width="36" height="36" alt="" />README Motion</a
       >
-      <nav aria-label={labels.main}>
-        <a href={url('demos')} aria-current={path === 'demos' ? 'page' : undefined}
-          >{labels.demos}</a
-        ><a href={url('docs')} aria-current={path.startsWith('docs') ? 'page' : undefined}
-          >{labels.docs}</a
-        ><a class="git" href={repo} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-      </nav>
-      <div class="preferences">
-        <div class="languages" role="group" aria-label={labels.language}>
-          {
-            languages.map((lang) => (
-              <a
-                href={getRelativeLocaleUrl(lang, path)}
-                lang={lang}
-                hreflang={lang}
-                aria-current={lang === locale ? 'page' : undefined}
-                aria-label={locales[lang]}
-              >
-                {lang.toUpperCase()}
-              </a>
-            ))
-          }
+      <button class="menu-toggle" hidden aria-expanded="false" aria-controls="site-menu">
+        {labels.menu}
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="M2 7h16"></path><path d="M2 13h16"></path>
+        </svg>
+      </button>
+      <div id="site-menu">
+        <nav aria-label={labels.main}>
+          <a href={url('')} aria-current={!path ? 'page' : undefined}>{labels.nav[0]}</a>
+          <a href={url('demos')} aria-current={path === 'demos' ? 'page' : undefined}
+            >{labels.demos}</a
+          >
+          <a href={url('docs')} aria-current={path.startsWith('docs') ? 'page' : undefined}
+            >{labels.docs}</a
+          >
+        </nav>
+        <div class="preferences">
+          <div class="languages" role="group" aria-label={labels.language}>
+            {
+              languages.map((lang) => (
+                <a
+                  href={getRelativeLocaleUrl(lang, path)}
+                  lang={lang}
+                  hreflang={lang}
+                  aria-current={lang === locale ? 'page' : undefined}
+                  aria-label={locales[lang]}
+                >
+                  {lang.toUpperCase()}
+                </a>
+              ))
+            }
+          </div>
+          <label class="palette" hidden
+            ><select id="theme_picker" aria-label={labels.theme}>
+              <option value="system">{labels.themes.system}</option>
+              {ids.map((id) => <option value={id}>{labels.themes[id]}</option>)}
+            </select></label
+          >
         </div>
-        <label class="palette" hidden
-          ><select id="theme_picker" aria-label={labels.theme}>
-            <option value="system">{labels.themes.system}</option>
-            {ids.map((id) => <option value={id}>{labels.themes[id]}</option>)}
-          </select></label
+        <a class="git" href={repo} target="_blank" rel="noopener noreferrer"
+          >GitHub <span aria-hidden="true">↗</span></a
         >
       </div>
     </header>
     <main id="main" tabindex="-1"><slot /></main>
     <footer>
-      <span
-        >{labels.author}
-        <a href="https://www.imjustkike.com/" target="_blank" rel="noopener noreferrer"
-          >imjustkike ↗</a
-        ></span
-      ><a href={url('docs/troubleshooting')}>{labels.help}</a><span
-        >{labels.credit}
-        <a href="https://github.com/terkelg/terkelg" target="_blank" rel="noopener noreferrer"
-          >terkelg ↗</a
-        ></span
-      >
+      <div class="signoff">
+        <div class="closing">
+          <a class="brand" href={url('')}
+            ><img src="/mark.svg" width="30" height="30" alt="" />README Motion</a
+          >
+          <p>
+            {labels.makeIt}
+            <em
+              >{labels.yours}<svg
+                viewBox="0 0 240 112"
+                fill="none"
+                aria-hidden="true"
+                preserveAspectRatio="none"
+              >
+                <path
+                  d="M202 17C125 3 -13 46 7 82C27 118 249 83 230 37Q224 23 173 24"
+                  stroke="currentColor"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                  pathLength="1"></path>
+              </svg></em>
+          </p>
+          <a class="launch" href={url('docs/workflow')}
+            >{labels.workflow} <span aria-hidden="true">→</span></a
+          >
+        </div>
+        <div class="foot-group">
+          <strong>{labels.explore}</strong>
+          <a href={url('demos')}>{labels.gallery}</a>
+          <a href={url('docs')}>{labels.nav[1]}</a>
+          <a href={url('docs/configuration')}>{labels.nav[4]}</a>
+          <a href={url('docs/troubleshooting')}>{labels.help}</a>
+        </div>
+        <div class="foot-group">
+          <strong>{labels.project}</strong>
+          <a href={repo}>GitHub ↗</a>
+          <a href="/SKILL.md" download="SKILL.md">SKILL.md ↓</a>
+          <a href={repo + '/blob/main/LICENSE'}>{labels.license} MIT ↗</a>
+          <a href={repo + '/blob/main/CREDITS.md'}>{labels.credits} ↗</a>
+        </div>
+      </div>
+      <div class="colophon">
+        <span>{labels.author} <a href="https://www.imjustkike.com/">@imjustkike ↗</a></span>
+        <span>{labels.credit} <a href="https://github.com/terkelg/terkelg">terkelg ↗</a></span>
+        <a class="to-top" href="#top">{labels.top} <span aria-hidden="true">↑</span></a>
+      </div>
     </footer>
+    <script>
+      const menuButton = document.querySelector<HTMLButtonElement>('.menu-toggle')!
+      const header = document.querySelector('header')!
+      const openMenu = (open: boolean) => menuButton.setAttribute('aria-expanded', String(open))
+      menuButton.hidden = false
+      menuButton.addEventListener('click', () =>
+        openMenu(menuButton.getAttribute('aria-expanded') !== 'true'),
+      )
+      header.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && menuButton.getAttribute('aria-expanded') === 'true') {
+          openMenu(false)
+          menuButton.focus()
+        }
+      })
+      document.addEventListener('click', (event) => {
+        if (!header.contains(event.target as Node)) openMenu(false)
+      })
+      matchMedia('(max-width: 760px)').addEventListener('change', () => openMenu(false))
+    </script>
     <script>
       const picker = document.querySelector<HTMLSelectElement>('#theme_picker')!
       const root = document.documentElement

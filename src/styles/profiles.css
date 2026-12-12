@@ -21,7 +21,11 @@
   top: 24px;
   align-self: start;
 }
+.mobile-design {
+  display: none;
+}
 .choices {
+  position: relative;
   display: grid;
   gap: 3px;
   max-height: max(160px, calc(100dvh - 210px));
@@ -99,7 +103,7 @@
   grid-template-columns: minmax(0, 1fr);
   font-size: clamp(15px, 2.1cqw, 18px);
 }
-.gallery:has([value='dark']:checked) .profile {
+.gallery:has(input[value='dark']:checked) .profile {
   --base: #18131c;
   --text: #fff;
   --dim: #d2c5d6;
@@ -108,22 +112,22 @@
   --pink: #ff93d6;
   --link: #ff9cd8;
 }
-.gallery:has([value='dark']:checked) .light,
-.gallery:has([value='light']:checked) .dark {
+.gallery:has(input[value='dark']:checked) .light,
+.gallery:has(input[value='light']:checked) .dark {
   display: none;
 }
-.gallery:has([value='orbit']:checked) .orbit,
-.gallery:has([value='terminal']:checked) .terminal,
-.gallery:has([value='editorial']:checked) .editorial,
-.gallery:has([value='bento']:checked) .bento,
-.gallery:has([value='pixel-art']:checked) .pixel-art,
-.gallery:has([value='kawaii']:checked) .kawaii,
-.gallery:has([value='windows-xp']:checked) .windows-xp,
-.gallery:has([value='minimalist']:checked) .minimalist,
-.gallery:has([value='cyberpunk']:checked) .cyberpunk,
-.gallery:has([value='ios']:checked) .ios,
-.gallery:has([value='ai-chat']:checked) .ai-chat,
-.gallery:has([value='chinoiserie']:checked) .chinoiserie {
+.gallery:has(input[value='orbit']:checked) .orbit,
+.gallery:has(input[value='terminal']:checked) .terminal,
+.gallery:has(input[value='editorial']:checked) .editorial,
+.gallery:has(input[value='bento']:checked) .bento,
+.gallery:has(input[value='pixel-art']:checked) .pixel-art,
+.gallery:has(input[value='kawaii']:checked) .kawaii,
+.gallery:has(input[value='windows-xp']:checked) .windows-xp,
+.gallery:has(input[value='minimalist']:checked) .minimalist,
+.gallery:has(input[value='cyberpunk']:checked) .cyberpunk,
+.gallery:has(input[value='ios']:checked) .ios,
+.gallery:has(input[value='ai-chat']:checked) .ai-chat,
+.gallery:has(input[value='chinoiserie']:checked) .chinoiserie {
   display: grid;
 }
 .filename {
@@ -487,6 +491,62 @@
 }
 
 @media (max-width: 610px) {
+  .mobile-design:not([hidden]) {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    width: 100%;
+    gap: 8px;
+  }
+  .mobile-design:not([hidden]) + .choices {
+    display: none;
+  }
+  .mobile-design button,
+  .mobile-design select {
+    min-height: 44px;
+    border-radius: 12px;
+    border: 0;
+  }
+  .mobile-design button {
+    background: var(--stage);
+    color: var(--ink);
+    font-size: 22px;
+    cursor: pointer;
+  }
+  .mobile-design label {
+    position: relative;
+  }
+  .mobile-design label::after {
+    content: '';
+    position: absolute;
+    right: 13px;
+    top: 16px;
+    width: 7px;
+    height: 7px;
+    border: solid var(--paper);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+    pointer-events: none;
+  }
+  .mobile-design select {
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 16px;
+    padding: 8px 26px 8px 10px;
+    width: 100%;
+    text-transform: capitalize;
+  }
+  .mobile-design select:has([value='ios']:checked) {
+    text-transform: none;
+  }
+  .controls .cta {
+    gap: 8px;
+    min-height: 44px;
+  }
+  .controls .switch label {
+    padding-inline: 10px;
+    min-height: 36px;
+  }
+
   .choices {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 2px 6px;
@@ -665,27 +725,27 @@
 .chinoiserie .toolbelt {
   border: 0;
 }
-.gallery:has([value='dark']:checked) .pixel-art {
+.gallery:has(input[value='dark']:checked) .pixel-art {
   --link: #bfa8ff;
   --tint: #36274e;
 }
-.gallery:has([value='dark']:checked) .kawaii {
+.gallery:has(input[value='dark']:checked) .kawaii {
   --link: #ffadd8;
   --tint: #4b294f;
 }
-.gallery:has([value='dark']:checked) .windows-xp {
+.gallery:has(input[value='dark']:checked) .windows-xp {
   --link: #98c9ff;
   --tint: #122c58;
 }
-.gallery:has([value='dark']:checked) .minimalist {
+.gallery:has(input[value='dark']:checked) .minimalist {
   --link: #fff;
   --tint: transparent;
 }
-.gallery:has([value='dark']:checked) .cyberpunk {
+.gallery:has(input[value='dark']:checked) .cyberpunk {
   --link: #73fffc;
   --tint: #10263b;
 }
-.gallery:has([value='dark']:checked) .chinoiserie {
+.gallery:has(input[value='dark']:checked) .chinoiserie {
   --link: #adcfe5;
   --tint: #102943;
 }
@@ -776,7 +836,7 @@
   font-family: -apple-system, BlinkMacSystemFont, Arial, sans-serif;
   gap: clamp(12px, 2.4cqw, 22px);
 }
-.gallery:has([value='dark']:checked) .ios {
+.gallery:has(input[value='dark']:checked) .ios {
   --link: #9fcaff;
   --tint: #172746;
 }
@@ -885,7 +945,7 @@
   --tint: #f3f1ff;
   gap: clamp(16px, 3cqw, 28px);
 }
-.gallery:has([value='dark']:checked) .ai-chat {
+.gallery:has(input[value='dark']:checked) .ai-chat {
   --link: #c9bdff;
   --tint: #2b2243;
 }
@@ -974,5 +1034,91 @@
   .ai-chat .index-links {
     grid-template-columns: repeat(2, 1fr);
     gap: 10px;
+  }
+}
+
+/* Share the exported artwork at profile width. Narrow cards reflow using native links. */
+.studies .profile .shared-card {
+  display: none;
+}
+@container (min-width:570px) {
+  .studies .profile :is(.identity, .toolbelt, .connections):not([hidden]) {
+    background: none;
+    border: 0;
+    box-shadow: none;
+    border-radius: 0;
+    padding: 0;
+    display: block;
+    align-self: center;
+    min-height: 0;
+    max-width: none;
+  }
+  .studies .profile :is(.identity, .toolbelt, .connections)::before,
+  .studies .profile :is(.identity, .toolbelt, .connections) > :not(.shared-card, [role='group']) {
+    display: none;
+  }
+  .studies .profile .shared-card {
+    display: block;
+    padding: 0;
+    margin: 0;
+    background: none;
+    max-width: none;
+    width: 100%;
+  }
+  .studies .profile .shared-card img {
+    border-radius: 0;
+  }
+  .studies .minimalist .identity,
+  .studies .chinoiserie :is(.identity, .toolbelt) {
+    grid-column: 1/-1;
+  }
+}
+@container (min-width:570px) {
+  .studies .profile .connections {
+    position: relative;
+  }
+  .studies .profile .connections div {
+    display: contents;
+  }
+  .studies .profile .connections div a {
+    position: absolute;
+    top: var(--y);
+    left: var(--x);
+    width: var(--w);
+    height: var(--h);
+    color: transparent;
+    overflow: hidden;
+    border-radius: 6px;
+  }
+  .studies .profile .connections div a:is(:hover, :focus-visible) {
+    outline: 2px solid var(--pink);
+  }
+}
+
+.studies .profile.ios .index-links,
+.studies .profile.bento .index-links,
+.studies .profile:is(.ios, .bento) .calendar {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  border: none;
+}
+.studies .profile.ios .index-links {
+  gap: 0;
+}
+.studies .profile.ios .index-links::after,
+.studies .profile.terminal .calendar::before,
+.studies .profile.ai-chat .calendar .user-message {
+  display: none;
+}
+.profile.ai-chat .calendar a {
+  direction: ltr;
+}
+@container (min-width:570px) {
+  .studies .profile {
+    row-gap: 20px;
+  }
+  .studies .profile.minimalist {
+    row-gap: 36px;
   }
 }

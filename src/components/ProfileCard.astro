@@ -1,0 +1,32 @@
+---
+import type { Locale } from '../shared/messages'
+import { cardMeta } from '../shared/profile-cards'
+
+interface Props {
+  locale: Locale
+  design: string
+  part: 'bio' | 'contact' | 'tools'
+}
+const { design, locale, part } = Astro.props
+const { title, width, height, email } = cardMeta(locale, design, part)
+const href = {
+  bio: 'https://imjustkike.com/about/',
+  tools: 'https://imjustkike.com/stack/',
+  contact: 'mailto:' + email,
+}
+---
+
+<a class="shared-card" href={href[part]}>
+  {
+    ['light', 'dark'].map((mode) => (
+      <img
+        class={mode}
+        loading="lazy"
+        src={`/svg/profile-${locale}-${part}-card-${design}-${mode}.svg`}
+        width={width}
+        height={height}
+        alt={title}
+      />
+    ))
+  }
+</a>

@@ -1,4 +1,4 @@
-import { layouts, menuAsset } from '../src/shared/layouts.mjs'
+import { calendarAsset, layouts, menuAsset, previewUrl } from '../src/shared/layouts.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -18,27 +18,39 @@ test('daily calendar distinguishes one repository from profile contributions', (
 })
 for (const design of Object.keys(layouts)) {
   test(design + ' README has all linked artwork in both color schemes', () => {
-    const md = read('examples/profiles/' + design + '/README.md')
-    for (const part of [
-      'brand-' + design,
-      design === 'ios' ? 'ios-tools' : 'tools',
-      ...['about', 'github', 'stack', 'contact'].map((key) => menuAsset(design, key)),
-      'activity',
-    ]) {
-      for (const mode of ['light', 'dark']) {
-        const file = part + '-' + mode + '.svg'
-        assert.ok(md.includes('../assets/' + file))
-        const svg = read('examples/profiles/assets/' + file)
-        if (part !== 'activity') assert.equal(svg, read('dist/svg/profile-en-' + file))
-        assert.doesNotMatch(svg, /<script|<foreignObject|<image\b|NaN|undefined/)
-        assert.match(svg, /prefers-reduced-motion/)
-        for (const locale of ['en', 'es']) {
-          const src = 'profile-' + locale + '-' + file
+    for (const lang of ['en', 'es']) {
+      const prefix = lang === 'es' ? 'es-' : ''
+      const md = read('examples/profiles/' + design + (prefix ? '/README.es.md' : '/README.md'))
+      const gallery = read('dist/' + (prefix ? 'es/' : '') + 'demos/index.html')
+      const profile = gallery
+        .split('<section class="profile ' + design + '">')[1]
+        .split('</section>')[0]
+      const parts = [
+        'brand-' + design,
+        ...['bio', 'tools', 'contact'].map((p) => p + '-card-' + design),
+        ...['about', 'github', 'stack', 'contact'].map((k) => menuAsset(design, k)),
+        calendarAsset(design),
+        'commits',
+        'files',
+      ]
+      assert.equal(md.match(/<picture>/g).length, parts.length)
+      assert.doesNotMatch(md, /<table|<script|<style|^## |^\*\*/m)
+      for (const part of parts) {
+        for (const mode of ['light', 'dark']) {
+          const file = part + '-' + mode + '.svg'
+          const src =
+            (['commits', 'files'].includes(part) ? prefix : 'profile-' + lang + '-') + file
+          assert.ok(profile.includes('/svg/' + src), src)
           assert.ok(
-            read('dist/' + (locale === 'es' ? 'es/' : '') + 'demos/index.html').includes(
-              '/svg/' + src,
+            md.includes(
+              (mode === 'dark' ? 'srcset' : 'src') + '="../assets/' + prefix + file + '"',
             ),
+            file,
           )
+          const svg = read('examples/profiles/assets/' + prefix + file)
+          assert.equal(svg, read('dist/svg/' + src))
+          assert.doesNotMatch(svg, /<script|<foreignObject|<image\b|NaN|undefined/)
+          assert.match(svg, /prefers-reduced-motion/)
         }
       }
     }
@@ -89,6 +101,17 @@ test('chat questions target distinct answers and remain readable on GitHub', () 
     for (const [, id, question] of questions) {
       assert.equal(html.split('id="' + id + '"').length, 2)
       if (!prefix) assert.ok(md.includes(question.trim()))
+    }
+  }
+})
+
+test('gallery links preserve the locale path and encode the active design and preview mode', () => {
+  for (const prefix of ['', 'es/']) {
+    const base = 'https://example.com/' + prefix + 'demos/?ref=home'
+    for (const design of Object.keys(layouts)) {
+      const dark = previewUrl(base + '#orbit', design, true)
+      assert.equal(dark, base + '&mode=dark#' + design)
+      assert.equal(previewUrl(dark, design, false), base + '#' + design)
     }
   }
 })

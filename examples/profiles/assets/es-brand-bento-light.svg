@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 290" role="img" fill="#1b1520" font-family="Arial, Helvetica, sans-serif">
+ <title>Kike García · Desarrollador full stack · Madrid, ES</title>
+ <style>
+ @media(prefers-reduced-motion:no-preference){
+ .swirl{animation:swirl 14s linear infinite}
+ .drift{animation:drift 4s ease-in-out infinite}
+ .pulse{animation:pulse 2.4s ease-in-out infinite}
+ .draw{animation:draw 1.5s cubic-bezier(.16,1,.3,1) backwards;stroke-dasharray:1100}
+ .enter{animation:enter .72s cubic-bezier(.16,1,.3,1) backwards}
+ }
+ @keyframes swirl{to{transform:rotate(360deg)}}
+ @keyframes drift{50%{transform:translate(5px,-5px)}}
+ @keyframes pulse{50%{opacity:.3}}
+ @keyframes draw{from{stroke-dashoffset:1100}}
+ @keyframes enter{from{transform:translateY(9px);opacity:.45}}
+ </style><rect width="553" height="212" rx="20" fill="#ff78ca"/><g class="enter"><svg x="30" y="43" width="492" height="125.952" viewBox="0 0 125 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M8.84511 0H19.8497L16.6499 11.5005L27.6101 0H41.0159L26.0127 14.6295L32.8807 32H21.1661L17.2218 21.7167L12.6119 26.1971L11.0046 32H0L8.84511 0Z" fill="#1b1520"/>
+<path d="M39.9903 20.6625L35.553 21.8077L38.0478 12.799L42.4851 11.6586L45.7096 0H56.3888L53.963 8.77868L58.43 7.63342L55.9401 16.6852L51.4683 17.8305L47.5634 32H36.8842L39.9903 20.6625Z M39.9903 20.6625L51.4683 17.8305L53.963 8.77868L42.4851 11.6586L39.9903 20.6625Z" fill-rule="evenodd" fill="#1b1520"/>
+<path d="M63.1384 0H74.1431L70.9482 11.5005L81.9035 0H95.3092L80.306 14.6295L87.1741 32H75.4644L71.5201 21.7167L66.9102 26.1971L65.3127 32H54.2933L63.1384 0Z" fill="#1b1520"/>
+<path d="M96.9166 0H125.02L122.555 8.77868H105.298L104.401 12.0228H120.489L118.374 19.752H102.281L101.295 23.2261H118.793L116.392 32H88.0764L96.9166 0Z" fill="#1b1520"/>
+</svg>
+</g><rect y="224" width="553" height="66" rx="16" fill="#1b1520"/><text x="24" y="266" fill="#ffffff" font-size="26" font-weight="bold">Desarrollador full stack</text><rect x="565" width="235" height="290" rx="20" fill="#efe6ff"/><g transform="translate(682 124)"><g class="swirl"><ellipse rx="92" ry="33" fill="none" stroke="#1b1520" stroke-width="2" transform="rotate(0)"/><ellipse rx="92" ry="33" fill="none" stroke="#1b1520" stroke-width="2" transform="rotate(15)"/><ellipse rx="92" ry="33" fill="none" stroke="#1b1520" stroke-width="2" transform="rotate(30)"/><ellipse rx="92" ry="33" fill="none" stroke="#1b1520" stroke-width="2" transform="rotate(45)"/><ellipse rx="92" ry="33" fill="none" stroke="#1b1520" stroke-width="2" transform="rotate(60)"/><ellipse rx="92" ry="33" fill="none" stroke="#1b1520" stroke-width="2" transform="rotate(75)"/><ellipse rx="92" ry="33" fill="none" stroke="#1b1520" stroke-width="2" transform="rotate(90)"/><ellipse rx="92" ry="33" fill="none" stroke="#1b1520" stroke-width="2" transform="rotate(105)"/><ellipse rx="92" ry="33" fill="none" stroke="#1b1520" stroke-width="2" transform="rotate(120)"/><ellipse rx="92" ry="33" fill="none" stroke="#1b1520" stroke-width="2" transform="rotate(135)"/><ellipse rx="92" ry="33" fill="none" stroke="#1b1520" stroke-width="2" transform="rotate(150)"/><ellipse rx="92" ry="33" fill="none" stroke="#1b1520" stroke-width="2" transform="rotate(165)"/></g><circle r="23" fill="#ff78ca"/></g><text x="682" y="264" font-size="22" text-anchor="middle" font-family="monospace">MADRID, ES</text></svg>

@@ -82,3 +82,20 @@ export function activity(days: Day[], es: boolean, dark: boolean, live: boolean)
  <g transform="translate(${width - 150} 196)" font-size="15"><text x="-10" y="13" text-anchor="end">${es ? 'Menos' : 'Less'}</text>${colors.map((c, i) => `<rect x="${i * 17}" width="14" height="14" rx="3" fill="${c}"/>`).join('')}<text x="92" y="13">${es ? 'Más' : 'More'}</text></g></svg>`
   return { title, svg }
 }
+
+// Apply the same frame to the dated GitHub snapshot and live browser updates.
+export function calendarFrame(key: string, svg: string, dark: boolean, es: boolean) {
+  if (key === 'activity') return svg
+  const line = dark ? '#493d4f' : '#e5dce5'
+  const title = svg.match(/<title>(.*?)<\/title>/)![1]
+  const chat = key === 'activity-ai-chat',
+    terminal = key === 'activity-terminal'
+  const top = chat ? 68 : terminal ? 40 : 18
+  const label = es ? '¿Qué actividad tienes en GitHub?' : 'How active are you on GitHub?'
+  const frame = chat
+    ? `<rect x="424" width="408" height="48" rx="23" fill="#6145d8"/><text x="628" y="32" fill="#fff" text-anchor="middle" font-family="Arial,sans-serif" font-size="21">${label}</text>`
+    : terminal
+      ? `<text x="18" y="19" font-family="monospace" font-size="16" font-weight="bold" fill="${dark ? '#ff9dda' : '#9a1564'}">$ git log --graph</text>`
+      : `<rect x="1" y="1" width="830" height="248" rx="${key === 'activity-ios' ? 32 : 16}" fill="${dark ? '#18131c' : '#fff'}" stroke="${line}"/>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 832 ${top + 232}"><title>${title}</title>${frame}${svg.replace('<svg ', `<svg x="${terminal ? 0 : 18}" y="${top}" width="${terminal ? 832 : 796}" height="218" `)}</svg>`
+}
