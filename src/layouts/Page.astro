@@ -1,0 +1,114 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n'
+import { languages, locales, messages, paths, type Locale, type Route } from '../shared/messages'
+import { ids, theme_styles } from '../shared/themes'
+import '../styles/site.css'
+interface Props {
+  locale: Locale
+  path: Route
+}
+const { locale, path } = Astro.props
+const labels = messages[locale]
+const url = (route: string) => getRelativeLocaleUrl(locale, route)
+const absolute = (lang: Locale) => new URL(getRelativeLocaleUrl(lang, path), Astro.site).href
+const index = paths.indexOf(path)
+const title = (path ? labels.nav[index] : labels.home) + ' — README Motion'
+const description = labels.descriptions[index]
+const repo = 'https://github.com/imjustkike/readme-motion-profile'
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={absolute(locale)} />
+    {languages.map((lang) => <link rel="alternate" hreflang={lang} href={absolute(lang)} />)}
+    <link rel="alternate" hreflang="x-default" href={absolute('en')} />
+    <meta property="og:url" content={absolute(locale)} /><meta
+      property="og:title"
+      content={title}
+    /><meta property="og:description" content={description} />
+    <meta property="og:type" content="website" /><meta
+      property="og:locale"
+      content={locale === 'es' ? 'es_ES' : 'en_US'}
+    />
+    <link rel="icon" href="/mark.svg" />
+    <style is:inline set:html={theme_styles}></style>
+    <script is:inline define:vars={{ ids }}>
+      try {
+        const theme = localStorage.getItem('readme_motion_theme')
+        if (ids.includes(theme)) document.documentElement.dataset.theme = theme
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">{labels.skip}</a>
+    <header>
+      <a class="brand" href={url('')}
+        ><img src="/mark.svg" width="36" height="36" alt="" />README Motion</a
+      >
+      <nav aria-label={labels.main}>
+        <a href={url('') + '#studio'}>{labels.demos}</a><a
+          href={url('docs')}
+          aria-current={path === 'docs' ? 'page' : undefined}>{labels.docs}</a
+        ><a
+          href={url('docs/requirements')}
+          aria-current={path === 'docs/requirements' ? 'page' : undefined}>{labels.nav[2]}</a
+        ><a class="git" href={repo} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      </nav>
+      <div class="preferences">
+        <div class="languages" role="group" aria-label={labels.language}>
+          {
+            languages.map((lang) => (
+              <a
+                href={getRelativeLocaleUrl(lang, path)}
+                lang={lang}
+                hreflang={lang}
+                aria-current={lang === locale ? 'page' : undefined}
+                aria-label={locales[lang]}
+              >
+                {lang.toUpperCase()}
+              </a>
+            ))
+          }
+        </div>
+        <label class="palette" hidden
+          ><select id="theme_picker" aria-label={labels.theme}>
+            <option value="system">{labels.themes.system}</option>
+            {ids.map((id) => <option value={id}>{labels.themes[id]}</option>)}
+          </select></label
+        >
+      </div>
+    </header>
+    <main id="main" tabindex="-1"><slot /></main>
+    <footer>
+      <span
+        >{labels.author}
+        <a href="https://www.imjustkike.com/" target="_blank" rel="noopener noreferrer"
+          >imjustkike ↗</a
+        ></span
+      ><a href={url('docs/troubleshooting')}>{labels.help}</a><span
+        >{labels.credit}
+        <a href="https://github.com/terkelg/terkelg" target="_blank" rel="noopener noreferrer"
+          >terkelg ↗</a
+        ></span>
+    </footer>
+    <script>
+      const picker = document.querySelector<HTMLSelectElement>('#theme_picker')!
+      const root = document.documentElement
+      picker.value = root.dataset.theme || 'system'
+      picker.parentElement!.hidden = false
+      picker.addEventListener('change', () => {
+        const system = picker.value === 'system'
+        if (system) delete root.dataset.theme
+        else root.dataset.theme = picker.value
+        try {
+          if (system) localStorage.removeItem('readme_motion_theme')
+          else localStorage.setItem('readme_motion_theme', picker.value)
+        } catch {}
+      })
+    </script>
+  </body>
+</html>

@@ -1,0 +1,72 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n'
+import { messages, paths, type Locale, type Route } from '../shared/messages'
+import { guides } from '../shared/guides'
+interface Props {
+  locale: Locale
+  path: Exclude<Route, ''>
+}
+const { locale, path } = Astro.props
+const t = messages[locale]
+const index = paths.indexOf(path)
+const url = (route: string) => getRelativeLocaleUrl(locale, route)
+const next = paths[index + 1]
+const repo = 'https://github.com/imjustkike/readme-motion-profile/blob/main/'
+---
+
+<div class="docs">
+  <aside>
+    <p class="eyebrow">{t.docs}</p>
+    <nav aria-label={t.docs}>
+      {
+        paths.slice(1).map((route, i) => (
+          <a aria-current={route === path ? 'page' : undefined} href={url(route)}>
+            0{i + 1} &nbsp; {t.nav[i + 1]}
+          </a>
+        ))
+      }
+    </nav>
+  </aside>
+  <article>
+    <p class="eyebrow">README MOTION / 0{index}</p>
+    <h1>{t.nav[index]}<span>.</span></h1>
+    <p>{t.descriptions[index]}</p>
+    {
+      guides[locale][path].map(([heading, text, example]) => (
+        <section>
+          <h2>{heading}</h2>
+          <p>{text}</p>
+          {example && (
+            <pre tabindex="0">
+              <code>{example}</code>
+            </pre>
+          )}
+        </section>
+      ))
+    }
+    <h2>{t.resources}</h2>
+    <div class="sources">
+      {
+        [
+          'skills/readme-motion-profile/SKILL.md',
+          'examples/profile.json',
+          locale === 'es' ? 'REQUIREMENTS.es.md' : 'REQUIREMENTS.md',
+          'workflows/create-profile.md',
+        ].map((file) => (
+          <a href={repo + file} target="_blank" rel="noopener noreferrer">
+            {file.split('/').at(-1)} ↗
+          </a>
+        ))
+      }
+    </div>
+    <div class="pager">
+      <a href={url('') + '#studio'}>← {t.back}</a>{
+        next && (
+          <a href={url(next)}>
+            {t.next} · {t.nav[index + 1]} →
+          </a>
+        )
+      }
+    </div>
+  </article>
+</div>

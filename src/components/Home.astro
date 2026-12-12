@@ -1,0 +1,196 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n'
+import { messages, type Locale } from '../shared/messages'
+import { demo, templates, snippet } from '../../skills/readme-motion-profile/scripts/render.mjs'
+interface Props {
+  locale: Locale
+}
+const { locale } = Astro.props
+const t = messages[locale]
+const url = (path: string) => getRelativeLocaleUrl(locale, path)
+const links = ['#studio', url('docs/workflow'), url('docs/requirements')]
+const profile = { ...demo, role: t.demoRole, locale, assetBase: '' }
+const fields = ['name', 'role', 'location', 'website', 'assetBase'] as const
+const source = '/svg/' + (locale === 'es' ? 'es-' : '') + 'editorial-light.svg'
+---
+
+<section class="hero">
+  <div>
+    <p class="eyebrow"><i></i>{t.open} / V0.2</p>
+    <h1>{t.heading}<br /><em>{t.emphasis}<span>.</span></em></h1>
+    <p class="intro">{t.descriptions[0]}</p>
+    <div class="links">
+      <a class="cta" href={url('docs')}>{t.nav[1]} <span>↗</span></a><a href={url('docs/workflow')}
+        >{t.workflow} →</a>
+    </div>
+  </div>
+  <section
+    id="studio"
+    aria-label={t.preview}
+    data-invalid={t.invalid}
+    data-local={t.local}
+    data-hosted={t.hosted}
+  >
+    <div class="tabs">
+      {
+        templates.map((item, index) => (
+          <button data-layout={item} aria-pressed={index === 0}>
+            {item}
+          </button>
+        ))
+      }
+      <button
+        id="theme"
+        aria-pressed="false"
+        aria-label={t.previewTheme}
+        data-light={t.themes.light}
+        data-dark={t.themes.dark}>◐ <span>{t.themes.light}</span></button
+      >
+    </div>
+    <div class="stage">
+      <div class="paper">
+        <div class="bar"><span>● ● ●</span><span>README.md</span><span>⌘</span></div>
+        <img
+          id="preview"
+          width="800"
+          height="340"
+          src={source}
+          alt={profile.name + ' · ' + profile.role + ' · ' + profile.location}
+        />
+      </div>
+    </div>
+    <details id="editor">
+      <summary>{t.edit}</summary>
+      <form autocomplete="off">
+        {
+          fields.map((field, i) => (
+            <label>
+              {t.fields[i]}
+              <input
+                name={field}
+                value={profile[field]}
+                type={i > 2 ? 'url' : 'text'}
+                required={i !== 4}
+                maxlength={[24, 34, 20][i]}
+                placeholder={i === 4 ? 'https://example.com/readme/' : undefined}
+              />
+            </label>
+          ))
+        }
+        <button type="reset">{t.reset} ↺</button>
+      </form>
+    </details>
+    <p id="error" role="alert"></p>
+    <div class="actions">
+      <span>{t.download}</span>
+      {
+        (['light', 'dark'] as const).map((mode) => (
+          <a
+            data-mode={mode}
+            href={source.replace('-light.', '-' + mode + '.')}
+            download={'editorial-' + mode + '.svg'}
+          >
+            ↓ {t.themes[mode]}
+          </a>
+        ))
+      }
+      <button id="copy" data-copy={t.copy} data-copied={t.copied} data-manual={t.manual}
+        >{t.copy}</button
+      >
+    </div>
+    <details id="code">
+      <summary>{t.show}</summary><p>
+        {t.local}
+      </p><pre><code id="embed">{snippet(profile,'editorial','./assets/')}</code></pre>
+    </details>
+  </section>
+</section>
+<section class="steps">
+  <p class="eyebrow">01 — 03 &nbsp; / &nbsp; {t.quick}</p><h2>{t.yours}<span>.</span></h2>
+  <div class="cards">
+    {
+      t.cards.map(([title, copy], i) => (
+        <a href={links[i]}>
+          <>
+            <strong>0{i + 1} ↗</strong>
+            <h3>{title}</h3>
+            <p>{copy}</p>
+          </>
+        </a>
+      ))
+    }
+  </div>
+</section>
+<script>
+  import { render, snippet } from '../../skills/readme-motion-profile/scripts/render.mjs'
+  let layout = 'editorial'
+  let dark = false
+  const studio = document.querySelector<HTMLElement>('#studio')!
+  const form = studio.querySelector('form')!
+  const preview = studio.querySelector<HTMLImageElement>('#preview')!
+  const downloads = studio.querySelectorAll<HTMLAnchorElement>('[data-mode]')
+  const theme = studio.querySelector<HTMLButtonElement>('#theme')!
+  const copy = studio.querySelector<HTMLButtonElement>('#copy')!
+  const code = studio.querySelector<HTMLDetailsElement>('#code')!
+  const embed = studio.querySelector('#embed')!
+  const buttons = studio.querySelectorAll<HTMLButtonElement>('[data-layout]')
+  const error = studio.querySelector('#error')!
+  function update() {
+    const input = Object.fromEntries(new FormData(form)) as Record<string, string>
+    const profile = { ...input, locale: document.documentElement.lang }
+    const base = input.assetBase?.trim() || './assets/'
+    copy.textContent = copy.dataset.copy!
+    theme.querySelector('span')!.textContent = dark ? theme.dataset.dark! : theme.dataset.light!
+    theme.setAttribute('aria-pressed', String(dark))
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.layout === layout)))
+    try {
+      embed.textContent = snippet(profile, layout, base)
+      downloads.forEach((anchor) => {
+        const mode = anchor.dataset.mode!
+        const svg = render(profile, layout, mode)
+        anchor.href = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)
+        anchor.download = layout + '-' + mode + '.svg'
+        if (mode === (dark ? 'dark' : 'light')) preview.src = anchor.href
+      })
+      preview.alt = [input.name, input.role, input.location].join(' · ')
+      code.querySelector('p')!.textContent =
+        base === './assets/' ? studio.dataset.local! : studio.dataset.hosted!
+      error.textContent = ''
+      copy.disabled = false
+      code.hidden = false
+    } catch {
+      error.textContent = studio.dataset.invalid!
+      copy.disabled = true
+      code.hidden = true
+      embed.textContent = ''
+      downloads.forEach((a) => a.removeAttribute('href'))
+    }
+  }
+  buttons.forEach(
+    (b) =>
+      (b.onclick = () => {
+        layout = b.dataset.layout!
+        update()
+      }),
+  )
+  theme.onclick = () => {
+    dark = !dark
+    update()
+  }
+  form.addEventListener('input', update)
+  form.addEventListener('reset', () => {
+    layout = 'editorial'
+    dark = false
+    queueMicrotask(update)
+  })
+  form.addEventListener('submit', (e) => e.preventDefault())
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(embed.textContent!)
+      copy.textContent = copy.dataset.copied!
+    } catch {
+      code.open = true
+      copy.textContent = copy.dataset.manual!
+    }
+  }
+</script>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 800 340" color="#faf7ed" fill="currentColor" font-family="Arial, Helvetica, sans-serif">
+  <title>Kike García · Full-stack developer · Madrid, ES</title>
+  <style>
+  .mono{font-family:monospace}
+  @media (prefers-reduced-motion:no-preference) {
+    .spin{animation:spin 24s linear infinite}
+    .rise{animation:rise .75s cubic-bezier(.16,1,.3,1)}
+    .blink{animation:blink 1.25s steps(2) infinite}
+    .line{stroke-dasharray:1;animation:draw 1.2s ease-out}
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes rise{from{transform:translateY(12px);opacity:0}}
+  @keyframes blink{50%{opacity:0}}
+  @keyframes draw{from{stroke-dashoffset:1}}
+  </style>
+  <rect width="800" height="340" rx="12" fill="#191917"/>
+  <rect x="16" y="16" width="507" height="194" rx="24" fill="#323230"/>
+    <rect x="16" y="222" width="507" height="102" rx="24" fill="#ff6037"/>
+    <rect x="535" y="16" width="249" height="308" rx="24" fill="#323230"/>
+    <g class="rise"><text x="44" y="68" font-size="20" class="mono">Madrid, ES</text>
+    <text x="40" y="158" font-size="65.45454545454545" font-weight="bold" letter-spacing="-0.045em">Kike García</text>
+    <text x="44" y="282" font-size="28" fill="#161616" font-weight="bold">Full-stack developer</text></g>
+    <g transform="translate(658 172)"><g class="spin" fill="#ff6037"><rect x="-9" y="-109" width="18" height="76" rx="3" transform="rotate(0)"/><rect x="-9" y="-109" width="18" height="76" rx="3" transform="rotate(22.5)"/><rect x="-9" y="-109" width="18" height="76" rx="3" transform="rotate(45)"/><rect x="-9" y="-109" width="18" height="76" rx="3" transform="rotate(67.5)"/><rect x="-9" y="-109" width="18" height="76" rx="3" transform="rotate(90)"/><rect x="-9" y="-109" width="18" height="76" rx="3" transform="rotate(112.5)"/><rect x="-9" y="-109" width="18" height="76" rx="3" transform="rotate(135)"/><rect x="-9" y="-109" width="18" height="76" rx="3" transform="rotate(157.5)"/><rect x="-9" y="-109" width="18" height="76" rx="3" transform="rotate(180)"/><rect x="-9" y="-109" width="18" height="76" rx="3" transform="rotate(202.5)"/><rect x="-9" y="-109" width="18" height="76" rx="3" transform="rotate(225)"/><rect x="-9" y="-109" width="18" height="76" rx="3" transform="rotate(247.5)"/><rect x="-9" y="-109" width="18" height="76" rx="3" transform="rotate(270)"/><rect x="-9" y="-109" width="18" height="76" rx="3" transform="rotate(292.5)"/><rect x="-9" y="-109" width="18" height="76" rx="3" transform="rotate(315)"/><rect x="-9" y="-109" width="18" height="76" rx="3" transform="rotate(337.5)"/></g><circle r="19"/></g>
+</svg>

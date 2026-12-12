@@ -1,0 +1,119 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { runInNewContext } from 'node:vm'
+const site = 'https://readmemotion.imjustkike.com'
+const read = (path) => readFileSync('dist/' + path, 'utf8')
+const sitemap = read('sitemap.xml')
+const routes = [
+  '',
+  'docs/',
+  'docs/workflow/',
+  'docs/requirements/',
+  'docs/deployment/',
+  'docs/troubleshooting/',
+]
+test('sitemap has exactly the localized canonical pages', () => {
+  const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1])
+  assert.deepEqual(
+    urls.sort(),
+    routes.flatMap((route) => [site + '/' + route, site + '/es/' + route]).sort(),
+  )
+  assert.ok(read('robots.txt').includes('Sitemap: ' + site + '/sitemap.xml'))
+})
+for (const lang of ['en', 'es']) {
+  const prefix = lang === 'es' ? 'es/' : ''
+  for (const path of routes)
+    test(lang + ' /' + path, () => {
+      const html = read(prefix + path + 'index.html')
+      assert.ok(html.includes('<html lang="' + lang + '">'))
+      if (path) assert.ok(html.match(/<h2>/g)?.length >= 4)
+      assert.equal(html.match(/<h1\b/g)?.length, 1)
+      assert.ok(html.includes('rel="canonical" href="' + site + '/' + prefix + path + '"'))
+      for (const [language, base] of [
+        ['es', '/es/'],
+        ['en', '/'],
+        ['x-default', '/'],
+      ]) {
+        assert.ok(html.includes('hreflang="' + language + '" href="' + site + base + path + '"'))
+        if (language !== 'x-default')
+          assert.ok(
+            html.includes(
+              'href="' + base + path + '" lang="' + language + '" hreflang="' + language + '"',
+            ),
+          )
+      }
+      for (const [, url] of html.matchAll(/<(?:a|img|link)\b[^>]*?\s(?:href|src)="(\/[^"]*)"/g)) {
+        const local = url.split('#')[0].slice(1)
+        assert.ok(read(local + (!local || local.endsWith('/') ? 'index.html' : '')).length)
+      }
+      for (const key of ['system', 'light', 'dark', 'forest'])
+        assert.ok(html.includes('<option value="' + key + '"'))
+      assert.ok(html.includes(lang === 'es' ? 'Bosque' : 'Forest'))
+      assert.ok(html.includes(lang === 'es' ? 'Requisitos' : 'Requirements'))
+    })
+  test(lang + ' editor offers both downloads and translated SVGs', () => {
+    const html = read(prefix + 'index.html')
+    assert.ok(html.includes(lang === 'es' ? 'Personalizar perfil' : 'Customize profile'))
+    for (const theme of ['light', 'dark']) {
+      assert.ok(html.includes('download="editorial-' + theme + '.svg"'))
+      for (const template of ['editorial', 'bento', 'terminal']) {
+        const svg = read('svg/' + (prefix ? 'es-' : '') + template + '-' + theme + '.svg')
+        assert.ok(svg.includes(lang === 'es' ? 'Desarrollador full stack' : 'Full-stack developer'))
+        assert.ok(svg.includes('prefers-reduced-motion'))
+      }
+    }
+  })
+}
+test('saved themes apply before paint with safe fallback', () => {
+  const html = read('index.html')
+  const script = [...html.matchAll(/<script[^>]*>(.*?)<\/script>/gs)].find(([, content]) =>
+    content.includes('localStorage.getItem'),
+  )[1]
+  assert.ok(html.indexOf(script) < html.indexOf('<body'))
+  for (const value of ['forest', 'dark', 'light', 'obsolete', null, 'blocked']) {
+    const document = { documentElement: { dataset: {} } }
+    const localStorage = {
+      getItem() {
+        if (value === 'blocked') throw Error('disabled')
+        return value
+      },
+    }
+    runInNewContext(script, { document, localStorage })
+    assert.equal(
+      document.documentElement.dataset.theme,
+      ['forest', 'light', 'dark'].includes(value) ? value : undefined,
+    )
+  }
+})
+
+test('theme picker updates the page, persists choices and restores system mode', () => {
+  const script = [...read('es/index.html').matchAll(/<script[^>]*>(.*?)<\/script>/gs)].find(
+    ([, content]) => content.includes('#theme_picker'),
+  )[1]
+  const root = { dataset: { theme: 'dark' } }
+  const storage = new Map()
+  let change
+  const picker = {
+    parentElement: { hidden: true },
+    addEventListener(event, callback) {
+      if (event === 'change') change = callback
+    },
+  }
+  runInNewContext(script, {
+    document: { documentElement: root, querySelector: () => picker },
+    localStorage: {
+      setItem: (key, value) => storage.set(key, value),
+      removeItem: (key) => storage.delete(key),
+    },
+  })
+  assert.equal(picker.value, 'dark')
+  assert.equal(picker.parentElement.hidden, false)
+  for (const value of ['forest', 'light', 'dark', 'system']) {
+    picker.value = value
+    change()
+    const expected = value === 'system' ? undefined : value
+    assert.equal(root.dataset.theme, expected)
+    assert.equal(storage.get('readme_motion_theme'), expected)
+  }
+})

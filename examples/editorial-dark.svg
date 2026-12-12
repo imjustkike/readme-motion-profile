@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 800 340" color="#faf7ed" fill="currentColor" font-family="Arial, Helvetica, sans-serif">
+  <title>Kike García · Full-stack developer · Madrid, ES</title>
+  <style>
+  .mono{font-family:monospace}
+  @media (prefers-reduced-motion:no-preference) {
+    .spin{animation:spin 24s linear infinite}
+    .rise{animation:rise .75s cubic-bezier(.16,1,.3,1)}
+    .blink{animation:blink 1.25s steps(2) infinite}
+    .line{stroke-dasharray:1;animation:draw 1.2s ease-out}
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes rise{from{transform:translateY(12px);opacity:0}}
+  @keyframes blink{50%{opacity:0}}
+  @keyframes draw{from{stroke-dashoffset:1}}
+  </style>
+  <rect width="800" height="340" rx="12" fill="#191917"/>
+  <path d="M32 61H768M32 282H768" opacity=".4" stroke="currentColor"/>
+    <text x="32" y="40" font-size="18" class="mono">01 / PROFILE</text>
+    <text x="768" y="40" font-size="18" text-anchor="end" class="mono">Madrid, ES</text>
+    <g transform="translate(658 172)"><g class="spin" fill="#ff6037"><rect x="-9" y="-109" width="18" height="76" rx="3" transform="rotate(0)"/><rect x="-9" y="-109" width="18" height="76" rx="3" transform="rotate(22.5)"/><rect x="-9" y="-109" width="18" height="76" rx="3" transform="rotate(45)"/><rect x="-9" y="-109" width="18" height="76" rx="3" transform="rotate(67.5)"/><rect x="-9" y="-109" width="18" height="76" rx="3" transform="rotate(90)"/><rect x="-9" y="-109" width="18" height="76" rx="3" transform="rotate(112.5)"/><rect x="-9" y="-109" width="18" height="76" rx="3" transform="rotate(135)"/><rect x="-9" y="-109" width="18" height="76" rx="3" transform="rotate(157.5)"/><rect x="-9" y="-109" width="18" height="76" rx="3" transform="rotate(180)"/><rect x="-9" y="-109" width="18" height="76" rx="3" transform="rotate(202.5)"/><rect x="-9" y="-109" width="18" height="76" rx="3" transform="rotate(225)"/><rect x="-9" y="-109" width="18" height="76" rx="3" transform="rotate(247.5)"/><rect x="-9" y="-109" width="18" height="76" rx="3" transform="rotate(270)"/><rect x="-9" y="-109" width="18" height="76" rx="3" transform="rotate(292.5)"/><rect x="-9" y="-109" width="18" height="76" rx="3" transform="rotate(315)"/><rect x="-9" y="-109" width="18" height="76" rx="3" transform="rotate(337.5)"/></g><circle r="19"/></g>
+    <g class="rise"><text x="27" y="182" font-size="72" font-weight="700" letter-spacing="-0.05em">Kike García</text>
+    <text x="32" y="236" font-size="26" >Full-stack developer</text></g>
+    <path d="M33 311h430" stroke="#ff6037" stroke-width="8" class="line" pathLength="1"/>
+    <text x="768" y="319" font-size="20" text-anchor="end">↗</text>
+</svg>
