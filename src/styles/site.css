@@ -77,7 +77,17 @@ nav,
   grid-template-columns: 1fr 1.12fr;
   gap: 4vw;
   align-items: center;
-  padding: clamp(72px, 9vw, 155px) 0;
+  padding-block: clamp(20px, 5svh, 64px) clamp(36px, 8svh, 96px);
+}
+body:has(.hero) header {
+  min-height: clamp(64px, 9svh, 86px);
+  padding-block: 10px;
+}
+.hero:has(details[open]) {
+  align-items: start;
+}
+.hero:has(details[open]) > div {
+  padding-top: 2rem;
 }
 .eyebrow,
 .bar,
@@ -106,10 +116,10 @@ p {
   margin: 0;
 }
 h1 {
-  font-size: min(7vw, 107px);
+  font-size: clamp(54px, min(6.4vw, 11svh), 98px);
   letter-spacing: -0.08em;
   line-height: 0.96;
-  margin: 32px 0;
+  margin: clamp(16px, 3svh, 30px) 0;
 }
 em {
   font-family: Georgia, serif;
@@ -131,7 +141,7 @@ article li {
   max-width: 45ch;
 }
 .links {
-  margin-top: 32px;
+  margin-top: clamp(18px, 3svh, 30px);
   flex-wrap: wrap;
 }
 .cta {
@@ -181,7 +191,7 @@ article li {
   background:
     radial-gradient(#0003 0.9px, transparent 1px) 0 0/14px 14px,
     var(--stage);
-  padding: 11% 6%;
+  padding: clamp(16px, 5svh, 8%) 6%;
   border-block: 1px solid var(--line);
 }
 .paper {
@@ -282,17 +292,39 @@ pre {
   line-height: 1.7;
   border-radius: 8px;
 }
+@media (min-width: 901px) and (max-height: 760px) {
+  .hero {
+    padding-top: 3svh;
+  }
+  .stage {
+    padding-block: 2.5svh;
+  }
+  .hero details,
+  .hero .tabs,
+  .hero .actions {
+    padding-block: 10px;
+  }
+}
 @media (max-width: 900px) {
   .hero,
   .cards {
     grid-template-columns: 1fr;
   }
   .hero {
-    gap: 48px;
-    padding: 56px 0;
+    gap: clamp(20px, 3.5svh, 36px);
+    padding-block: clamp(20px, 3svh, 36px) 40px;
+  }
+  .hero:has(details[open]) > div {
+    padding-top: 0;
+  }
+  .hero .intro {
+    max-width: 62ch;
+  }
+  .stage {
+    padding-block: min(4%, 24px);
   }
   h1 {
-    font-size: clamp(48px, 12vw, 92px);
+    font-size: clamp(42px, 13vw, 76px);
   }
   header {
     height: auto;
@@ -645,8 +677,23 @@ aside [aria-current] {
   form {
     grid-template-columns: minmax(0, 1fr);
   }
-  .hero {
-    padding-top: 42px;
+  .hero h1 {
+    margin: 14px 0;
+  }
+  .hero .intro {
+    font-size: 16px;
+    line-height: 1.4;
+  }
+  .hero .links {
+    margin-top: 16px;
+    gap: 14px;
+  }
+  .hero .cta {
+    padding: 12px 14px;
+    gap: 12px;
+  }
+  .hero details {
+    padding: 11px 14px;
   }
   article h1 {
     font-size: clamp(34px, 10vw, 50px);

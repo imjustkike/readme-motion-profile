@@ -16,12 +16,12 @@ const source = '/svg/' + (locale === 'es' ? 'es-' : '') + 'editorial-light.svg'
 
 <section class="hero">
   <div>
-    <p class="eyebrow"><i></i>{t.open} / V0.2</p>
+    <p class="eyebrow"><i></i>{t.skill}</p>
     <h1>{t.heading}<br /><em>{t.emphasis}<span>.</span></em></h1>
     <p class="intro">{t.descriptions[0]}</p>
     <div class="links">
-      <a class="cta" href={url('docs')}>{t.nav[1]} <span>↗</span></a><a href={url('docs/workflow')}
-        >{t.workflow} →</a>
+      <a class="cta" href={url('docs/workflow')}>{t.workflow} <span aria-hidden="true">→</span></a>
+      <a href="#studio" id="try-editor">{t.tryDemo} <span aria-hidden="true">↓</span></a>
     </div>
   </div>
   <section
@@ -135,6 +135,12 @@ const source = '/svg/' + (locale === 'es' ? 'es-' : '') + 'editorial-light.svg'
   const embed = studio.querySelector('#embed')!
   const buttons = studio.querySelectorAll<HTMLButtonElement>('[data-layout]')
   const error = studio.querySelector('#error')!
+
+  document.getElementById('try-editor')?.addEventListener('click', () => {
+    const editor = document.querySelector<HTMLDetailsElement>('#editor')
+    if (editor) editor.open = true
+  })
+
   function update() {
     const input = Object.fromEntries(new FormData(form)) as Record<string, string>
     const profile = { ...input, locale: document.documentElement.lang }
