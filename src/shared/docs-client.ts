@@ -34,6 +34,7 @@ dialog.addEventListener('click', (event) => {
     const agent = Object.entries({
       codex: 'codex',
       claude: 'claude-code',
+      antigravity: 'antigravity',
       cursor: 'cursor',
       copilot: 'github-copilot',
       gemini: 'gemini-cli',

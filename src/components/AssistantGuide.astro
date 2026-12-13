@@ -23,6 +23,14 @@ const agents = [
       : 'Start Claude Code at the root and invoke /readme-motion-profile. Follow the command with your goal.',
   ],
   [
+    'Antigravity',
+    'antigravity',
+    'https://antigravity.google/docs/skills/',
+    es
+      ? 'Abre el repositorio de tu perfil en Google Antigravity. Tras instalar la skill, inicia una conversación nueva y escribe /readme-motion-profile para diseñar tu README.'
+      : 'Open your profile repository in Google Antigravity. After installation, start a new conversation and type /readme-motion-profile to design your README.',
+  ],
+  [
     'Cursor',
     'cursor',
     'https://cursor.com/docs/skills',
@@ -71,12 +79,12 @@ const agents = [
       const invoke =
         agentId === 'codex'
           ? '$readme-motion-profile'
-          : agentId === 'claude-code'
+          : agentId === 'claude-code' || agentId === 'antigravity'
             ? '/readme-motion-profile'
             : 'readme-motion-profile —'
       return (
-        <div data-agent={agentId}>
-          <h3>{name}</h3>
+        <div id={agentId} data-agent={agentId}>
+          <h3>{es ? 'Skill para' : 'Skill for'} {name}</h3>
           <p>{hint}</p>
           <CodeSample
             es={es}
@@ -143,12 +151,27 @@ const agents = [
         sessionStorage.setItem('motion-assistant', value)
       } catch {}
     }
-    try {
-      const saved = sessionStorage.getItem('motion-assistant')
-      for (const input of inputs) if (input.value === saved) input.checked = true
-    } catch {}
-    showAgent()
     options.hidden = false
-    options.addEventListener('change', showAgent)
+    const selectFromHash = () => {
+      const linked = Array.from(inputs).find((input) => location.hash === '#' + input.value)
+      if (!linked) return false
+      linked.checked = true
+      showAgent()
+      options.scrollIntoView({ block: 'start' })
+      return true
+    }
+    if (!selectFromHash()) {
+      try {
+        const saved = sessionStorage.getItem('motion-assistant')
+        for (const input of inputs) if (input.value === saved) input.checked = true
+      } catch {}
+      showAgent()
+    }
+    window.addEventListener('hashchange', selectFromHash)
+    options.addEventListener('change', () => {
+      showAgent()
+      const current = options.querySelector<HTMLInputElement>(':checked')!
+      history.replaceState(history.state, '', '#' + current.value)
+    })
   }
 </script>

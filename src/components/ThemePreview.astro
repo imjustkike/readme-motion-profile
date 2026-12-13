@@ -1,0 +1,116 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n'
+import type { Locale } from '../shared/messages'
+
+interface Props {
+  locale: Locale
+}
+const { locale } = Astro.props
+const es = locale === 'es'
+---
+
+<section class="theme-preview" aria-labelledby="theme-title">
+  <div>
+    <p class="eyebrow"><i></i>{es ? 'Modo claro y oscuro' : 'Light and dark mode'}</p>
+    <h2 id="theme-title">
+      {es ? 'Un README, ' : 'One README, '}<em>{es ? 'dos temas' : 'two themes'}</em><span>.</span>
+    </h2>
+    <p class="copy">
+      {es
+        ? 'Tu logo y tu nombre mantienen el contraste en ambos fondos. README Motion prepara dos versiones de tus imágenes y GitHub muestra automáticamente la que va con el tema de cada visitante.'
+        : 'Your logo and name stay legible on both backgrounds. README Motion creates two versions of your artwork and GitHub automatically shows the one that matches each visitor’s theme.'}
+    </p>
+    <a class="demo-link" href={getRelativeLocaleUrl(locale, 'docs/deployment') + '#relative'}>
+      {es ? 'Ver el código del README' : 'See the README code'} <span aria-hidden="true">→</span>
+    </a>
+  </div>
+  <div class="pair">
+    {(['light', 'dark'] as const).map((mode) => (
+      <figure class={mode}>
+        <figcaption>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            {mode === 'light' ? (
+              <><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" /></>
+            ) : <path d="M21 13A9 9 0 1 1 11 3a7.5 7.5 0 0 0 10 10Z" />}
+          </svg>
+          {mode === 'light' ? (es ? 'Modo claro' : 'Light mode') : (es ? 'Modo oscuro' : 'Dark mode')}
+        </figcaption>
+        <img src={'/svg/profile-' + locale + '-brand-orbit-' + mode + '.svg'}
+          width="800" height="290" loading="lazy"
+          alt={es ? 'Firma animada de Kike García' : 'Kike García’s animated signature'} />
+      </figure>
+    ))}
+  </div>
+</section>
+<style>
+  .theme-preview {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 5vw;
+    align-items: center;
+    border-top: 1px solid var(--line);
+    padding-block: clamp(44px, 6vw, 96px);
+  }
+  h2 {
+    font-size: clamp(38px, 4.4vw, 70px);
+    line-height: 1;
+    margin-bottom: 20px;
+  }
+  em {
+    white-space: nowrap;
+  }
+  .copy {
+    max-width: 48ch;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 20px;
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    overflow: hidden;
+  }
+  figure {
+    margin: 0;
+    padding: clamp(16px, 1.6vw, 28px);
+    color: #1b1520;
+    background: white;
+  }
+  .dark {
+    background: #0d1117;
+    color: white;
+  }
+  figcaption {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font: 600 12px ui-monospace, monospace;
+  }
+  img {
+    display: block;
+    margin: 24px auto 10px;
+    width: 100%;
+    height: auto;
+  }
+  @media (max-width: 900px) {
+    .theme-preview {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 32px;
+    }
+    .copy {
+      max-width: 65ch;
+    }
+  }
+  @media (max-width: 580px) {
+    .pair {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    img {
+      max-width: 330px;
+      margin-block: 14px 0;
+    }
+  }
+</style>

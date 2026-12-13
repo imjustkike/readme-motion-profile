@@ -1,0 +1,108 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n'
+import { faq } from '../shared/faq'
+import type { Locale } from '../shared/messages'
+
+interface Props {
+  locale: Locale
+}
+const { locale } = Astro.props
+const es = locale === 'es'
+---
+
+<section class="faq" id="faq" aria-labelledby="faq-title">
+  <div>
+    <p class="eyebrow"><i></i>README Motion / FAQ</p>
+    <h2 id="faq-title">
+      {es ? 'Preguntas' : 'Frequently asked'} <em>{es ? 'frecuentes' : 'questions'}</em><span>.</span>
+    </h2>
+  </div>
+  <div>
+    {faq.map((entry, index) => {
+      const [question, answer, link] = entry[locale]
+      const url = getRelativeLocaleUrl(locale, entry.route)
+      return (
+        <details open={index === 0}>
+          <summary><h3>{question}</h3></summary>
+          <p>{answer}</p>
+          <a class="demo-link" href={url + (entry.section ? '#' + entry.section : '')}>
+            {link} <span aria-hidden="true">→</span>
+          </a>
+        </details>
+      )
+    })}
+  </div>
+</section>
+<style>
+  .faq {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 6vw;
+    border-top: 1px solid var(--line);
+    padding-block: clamp(44px, 6vw, 96px);
+  }
+  h2 {
+    font-size: clamp(38px, 4.4vw, 70px);
+    line-height: 1;
+    margin-bottom: 0;
+  }
+  em {
+    display: inline-block;
+  }
+  details {
+    border-bottom: 1px solid var(--line);
+  }
+  summary {
+    cursor: pointer;
+    list-style: none;
+    padding-block: 21px;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  h3 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin: 0;
+    font-size: clamp(18px, 1.55vw, 24px);
+    letter-spacing: -.035em;
+    line-height: 1.24;
+  }
+  h3::after {
+    content: '';
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background:
+      linear-gradient(var(--ink) 0 0) center / 14px 2px no-repeat,
+      linear-gradient(var(--ink) 0 0) center / 2px 14px no-repeat,
+      var(--stage);
+  }
+  details[open] h3::after,
+  summary:is(:hover, :focus-visible) h3::after {
+    --ink: #1b1520;
+    background-color: var(--accent);
+  }
+  details[open] h3::after {
+    background-size: 14px 2px, 0 0;
+  }
+  details p {
+    color: var(--muted);
+    line-height: 1.65;
+    max-width: 64ch;
+    overflow-wrap: anywhere;
+    margin-bottom: 14px;
+  }
+  details[open] {
+    padding-bottom: 24px;
+  }
+  @media (max-width: 900px) {
+    .faq {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+    }
+  }
+</style>

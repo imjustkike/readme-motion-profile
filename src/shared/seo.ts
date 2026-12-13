@@ -5,23 +5,23 @@ type Page = Route | 'demos'
 
 const titles: Record<Locale, Record<Page, string>> = {
   en: {
-    '': 'Animated GitHub profile READMEs with AI',
+    '': 'AI skill for animated GitHub profiles',
     demos: '12 animated GitHub profile README examples',
-    docs: 'Create your first animated GitHub README',
+    docs: 'Install the skill and create a GitHub README',
     'docs/requirements': 'GitHub profile README requirements',
-    'docs/workflow': 'Use the skill with Codex, Claude Code and more',
-    'docs/configuration': 'Personalize your GitHub profile with AI',
+    'docs/workflow': 'AI skill for Claude Code, Codex and Antigravity',
+    'docs/configuration': 'GitHub profile README prompts and examples',
     'docs/design': 'Design an animated GitHub profile with SVG',
     'docs/deployment': 'Publish README images with GitHub or Astro',
     'docs/troubleshooting': 'Fix GitHub README images and theme issues',
   },
   es: {
-    '': 'README animado para tu perfil de GitHub con IA',
+    '': 'Skill de IA para animar tu perfil de GitHub',
     demos: '12 ejemplos de README animados para GitHub',
-    docs: 'Crea tu primer README animado en GitHub',
+    docs: 'Instala la skill y crea tu README de GitHub',
     'docs/requirements': 'Requisitos del README de perfil en GitHub',
-    'docs/workflow': 'Usa la skill con Codex, Claude Code y más',
-    'docs/configuration': 'Personaliza tu perfil de GitHub con IA',
+    'docs/workflow': 'Skill para Claude Code, Codex y Antigravity',
+    'docs/configuration': 'Prompts para tu README de perfil en GitHub',
     'docs/design': 'Diseña tu perfil de GitHub con SVG animados',
     'docs/deployment': 'Publica tus imágenes con GitHub o Astro',
     'docs/troubleshooting': 'Soluciona problemas de imágenes en GitHub',
@@ -33,6 +33,7 @@ export function metadata(locale: Locale, path: Page, site: URL, url: (route: Pag
   const es = locale === 'es'
   const canonical = url(path)
   const name = titles[locale][path]
+  const title = path ? name + ' — README Motion' : 'README Motion — ' + name
   const description = path === 'demos' ? t.galleryIntro : t.descriptions[paths.indexOf(path)]
   const socialImage = new URL('/social/' + locale + '.png', site).href
   const website = { '@id': new URL('/#website', site).href }
@@ -44,6 +45,7 @@ export function metadata(locale: Locale, path: Page, site: URL, url: (route: Pag
         '@type': 'WebSite',
         ...website,
         name: 'README Motion',
+        alternateName: 'README Motion Profile',
         url: site.href,
         inLanguage: ['en', 'es'],
       },
@@ -51,7 +53,7 @@ export function metadata(locale: Locale, path: Page, site: URL, url: (route: Pag
         '@type': path === 'demos' ? 'CollectionPage' : 'WebPage',
         '@id': canonical + '#page',
         url: canonical,
-        name,
+        name: path ? name : title,
         description,
         inLanguage: locale,
         image: socialImage,
@@ -97,7 +99,7 @@ export function metadata(locale: Locale, path: Page, site: URL, url: (route: Pag
     canonical,
     description,
     socialImage,
-    title: name + ' — README Motion',
+    title,
     imageAlt: es
       ? 'README Motion · Tu perfil de GitHub, en movimiento.'
       : 'README Motion · Your GitHub profile, in motion.',

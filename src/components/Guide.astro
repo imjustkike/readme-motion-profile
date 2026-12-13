@@ -55,7 +55,9 @@ const search = es ? 'Buscar en las guías' : 'Search the guides'
   </aside>
   <article>
     <div class="doc-label"><i></i>README Motion / 0{index}</div>
-    <h1>{pageTitle(path)}<span>.</span></h1>
+    <h1>{path === 'docs/workflow'
+      ? (es ? 'Instala README Motion' : 'Install README Motion')
+      : pageTitle(path)}<span>.</span></h1>
     <p class="lead">{t.descriptions[index]}</p>
     <details class="compact-index">
       <summary>{toc}</summary>{sections.map((s) => <a href={'#' + s.id}>{s.title}</a>)}
@@ -74,7 +76,7 @@ const search = es ? 'Buscar en las guías' : 'Search the guides'
             <div class="paths">
               <a href={url('docs/workflow')}>
                 <b>{es ? 'Con mi IA' : 'With my AI'}</b>
-                <span>Codex · Claude · Cursor · Copilot · Gemini</span>
+                <span>Codex · Claude Code · Antigravity · Cursor · Copilot · Gemini</span>
               </a>
               <a href="/SKILL.md" download="SKILL.md">
                 <b>{es ? 'Sin terminal' : 'Without a terminal'}</b>
@@ -181,7 +183,7 @@ const search = es ? 'Buscar en las guías' : 'Search the guides'
               <small>{pageTitle(route)}</small>
               {step.title}
               {step.agents && (
-                <small>Codex · Claude Code · Cursor · GitHub Copilot · Gemini CLI</small>
+                <small>Codex · Claude Code · Antigravity · Cursor · GitHub Copilot · Gemini CLI</small>
               )}
             </a>
           )),

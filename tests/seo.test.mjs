@@ -80,3 +80,59 @@ test('keep section styles separate and hidden gallery images deferred', () => {
     assert.ok(assets.size <= 5, url + ' distinct eager images ' + assets.size)
   }
 })
+
+for (const lang of ['en', 'es']) {
+  test(lang + ' homepage connects README Motion to localized agent instructions', () => {
+    const base = lang === 'es' ? '/es/' : '/'
+    const home = readFileSync('dist' + base + 'index.html', 'utf8')
+    const guide = readFileSync('dist' + base + 'docs/workflow/index.html', 'utf8')
+    const visible = (html) => html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()
+    assert.match(home, /<title>README Motion — /)
+    assert.equal(visible(home.match(/<h1>.*?<\/h1>/s)[0]), 'README Motion.')
+    const intro = visible(home.match(/<p class="intro">.*?<\/p>/s)[0])
+    assert.ok(intro.includes(lang === 'es'
+      ? 'con Claude Code, Codex o Antigravity. Destaca'
+      : 'with Claude Code, Codex or Antigravity. Showcase'))
+    for (const id of ['claude-code', 'codex', 'antigravity']) {
+      assert.ok(home.includes('href="' + base + 'docs/workflow/#' + id + '"'))
+      assert.ok(guide.includes('id="' + id + '" data-agent="' + id + '"'))
+    }
+  })
+}
+
+for (const lang of ['en', 'es']) {
+  test(lang + ' FAQ answers and guide links are available without JavaScript', () => {
+    const base = lang === 'es' ? '/es/' : '/'
+    const home = readFileSync('dist' + base + 'index.html', 'utf8')
+    const section = home.match(/<section [^>]*id="faq"[^>]*>(.*?)<\/section>/s)[1]
+    const entries = [...section.matchAll(/<details\b([^>]*)>(.*?)<\/details>/gs)]
+    assert.ok(entries.length >= 9)
+    assert.equal(entries.filter(([, attrs]) => attrs.includes('open')).length, 1)
+    assert.match(entries[0][1], /\bopen\b/)
+    for (const [, , body] of entries) {
+      assert.match(body, /<summary[^>]*><h3[^>]*>[^<]+\?<\/h3><\/summary>/)
+      assert.match(body, /<p[^>]*>[^<]+<\/p>/)
+      const [path, fragment] = body.match(/href="([^"]+)"/)[1].split('#')
+      assert.ok(path.startsWith(base + 'docs/') || path === base + 'demos/')
+      const target = readFileSync('dist' + path + 'index.html', 'utf8')
+      if (fragment) assert.ok(target.includes('id="' + fragment + '"'), path + '#' + fragment)
+    }
+    for (const { html } of pages.filter(({ html }) => html.includes('<html lang="' + lang + '"'))) {
+      assert.ok(html.includes('href="' + base + '#faq"'))
+    }
+  })
+}
+
+test('both homepages show the two Orbit themes and link to the localized README example', () => {
+  for (const lang of ['en', 'es']) {
+    const base = lang === 'es' ? '/es/' : '/'
+    const home = readFileSync('dist' + base + 'index.html', 'utf8')
+    const preview = home.match(/<section class="theme-preview"[^>]*>(.*?)<\/section>/s)[1]
+    for (const mode of ['light', 'dark']) {
+      const file = '/svg/profile-' + lang + '-brand-orbit-' + mode + '.svg'
+      assert.ok(preview.includes('src="' + file + '"'))
+      assert.ok(statSync('dist' + file).size > 0)
+    }
+    assert.ok(preview.includes('href="' + base + 'docs/deployment/#relative"'))
+  }
+})

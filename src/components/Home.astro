@@ -3,12 +3,16 @@ import ActionLink from './ActionLink.astro'
 import { getRelativeLocaleUrl } from 'astro:i18n'
 import { messages, type Locale } from '../shared/messages'
 import '../styles/showcase.css'
+import ThemePreview from './ThemePreview.astro'
+import ProfileFaq from './ProfileFaq.astro'
 import ProfileComparison from './ProfileComparison.astro'
 interface Props {
   locale: Locale
 }
 const { locale } = Astro.props
 const t = messages[locale]
+const es = locale === 'es'
+const guide = getRelativeLocaleUrl(locale, 'docs/workflow')
 const steps = ['docs/configuration', 'docs/design', 'docs/deployment']
 const url = (path: string) => getRelativeLocaleUrl(locale, path)
 ---
@@ -17,7 +21,7 @@ const url = (path: string) => getRelativeLocaleUrl(locale, path)
   <div class="pitch">
     <p class="eyebrow"><i></i>{t.skill}</p>
     <h1>
-      {t.heading}<br /><em
+      {t.heading} <br /><em
         >{t.emphasis}<span>.</span>
         <svg viewBox="0 0 480 28" aria-hidden="true" preserveAspectRatio="none">
           <path
@@ -31,7 +35,15 @@ const url = (path: string) => getRelativeLocaleUrl(locale, path)
         </svg>
       </em>
     </h1>
-    <p class="intro">{t.descriptions[0]}</p>
+    <p class="intro">
+      {es ? 'Crea el README de tu perfil de GitHub con ' : 'Build your GitHub profile README with '}
+      <a href={guide + '#claude-code'}>Claude Code</a>{', '}
+      <a href={guide + '#codex'}>Codex</a>{es ? ' o ' : ' or '}
+      <a href={guide + '#antigravity'}>Antigravity</a>.
+      {es
+        ? ' Destaca tus proyectos con SVG animados que se adaptan al tema claro u oscuro de GitHub.'
+        : ' Showcase your projects with animated SVGs that adapt to GitHub’s light and dark themes.'}
+    </p>
     <div class="links">
       <ActionLink href={url('docs/workflow')}>{t.workflow}</ActionLink>
       <ActionLink variant="gallery-action" href={url('demos')}>{t.tryDemo}</ActionLink>
@@ -63,6 +75,8 @@ const url = (path: string) => getRelativeLocaleUrl(locale, path)
     }
   </ol>
 </section>
+<ThemePreview locale={locale} />
+<ProfileFaq locale={locale} />
 <script>
   const brief = document.querySelector<HTMLElement>('.brief')!
   if ('IntersectionObserver' in window) {

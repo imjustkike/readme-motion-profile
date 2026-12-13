@@ -1,3 +1,14 @@
+.pitch .intro a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: .18em;
+}
+.pitch .intro a:is(:hover, :focus-visible) {
+  color: var(--ink);
+  text-decoration-thickness: 2px;
+}
 .pitch em {
   position: relative;
   white-space: nowrap;

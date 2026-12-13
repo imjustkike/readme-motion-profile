@@ -33,7 +33,7 @@ for (const lang of ['en', 'es']) {
     assert.ok(html.includes('href="/SKILL.md"'))
     const guide = read(base + 'workflow/index.html')
     const installs = samples(guide, 'bash')
-    for (const id of ['codex', 'claude-code', 'cursor', 'github-copilot', 'gemini-cli']) {
+    for (const id of ['codex', 'claude-code', 'antigravity', 'cursor', 'github-copilot', 'gemini-cli']) {
       assert.ok(installs.includes(command + ' -a ' + id), id)
     }
     const prompts = samples(guide, 'text')

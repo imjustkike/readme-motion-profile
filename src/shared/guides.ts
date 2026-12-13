@@ -162,7 +162,7 @@ Show light and dark previews. Stop before publishing.`
     'docs/workflow': [
       {
         id: 'assistant',
-        title: es ? 'Elige tu asistente' : 'Choose your assistant',
+        title: es ? 'Configura la skill en tu agente de IA' : 'Set up the skill in your AI agent',
         text: es
           ? 'Abre la carpeta de tu perfil. Ejecuta el comando de instalación una vez en la terminal y luego escribe el mensaje en tu agente. También puedes usar solo el archivo SKILL.md.'
           : 'Open your profile folder. Run the install command once in the terminal, then send the message to your agent. You can also use the standalone SKILL.md file.',
@@ -365,8 +365,8 @@ Check that all text remains visible with motion disabled.`,
         id: 'relative',
         title: es ? 'Opción A · Solo GitHub' : 'Option A · GitHub only',
         text: es
-          ? 'Pide al agente que guarde las imágenes en assets/ junto a README.md. Este ejemplo usa una firma con dos temas. Sustituye el destino y los nombres por los de tu diseño.'
-          : 'Ask the agent to keep the images in assets/ beside README.md. This sample uses a signature in two themes. Replace the destination and file names with your own.',
+          ? 'Pide al agente que guarde las imágenes en assets/ junto a README.md. Con un solo README, GitHub muestra la firma que corresponde al tema de cada visitante. Sustituye el destino y los nombres por los de tu diseño.'
+          : 'Ask the agent to keep the images in assets/ beside README.md. With a single README, GitHub displays the signature that matches each visitor’s theme. Replace the destination and file names with your own.',
         samples: [html('./assets/')],
       },
       {
